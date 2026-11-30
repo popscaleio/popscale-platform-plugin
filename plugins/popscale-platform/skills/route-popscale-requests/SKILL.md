@@ -1,6 +1,6 @@
 ---
 name: route-popscale-requests
-description: Route Popscale questions to the public read-only documentation MCP or the authenticated company-scoped product MCP without crossing their security boundary. Use when a user asks how Popscale works, requests public setup or product guidance, mixes documentation with customer data or actions, assigns a person's business role on responsibility units, asks to navigate to a Popscale page, or is ambiguous about general information versus authenticated work.
+description: Route Popscale questions to the public read-only documentation MCP or the authenticated company-scoped product MCP without crossing their security boundary. Use when a user asks how Popscale works, requests public setup or product guidance, mixes documentation with customer data or actions, assigns a person's business role on responsibility units, asks to navigate to a Popscale page, wants to draft or iterate a Journey in chat, or is ambiguous about general information versus authenticated work.
 ---
 
 # Route Popscale Requests
@@ -60,20 +60,43 @@ for Journey context, duplicate names and internal identifiers.
    `/content/what-can-be-assessed/` for evaluation criteria,
    `/content/one-situation-many-customers/` for Roleplays,
    `/knowledge/write-a-knowledge-document/` for Knowledge,
-   `/journeys/plan/` for a Journey brief, `/studies/` for a Study, and
+   `/journeys/plan/` and `/journeys/design-guide/` for Journey design,
+   `/studies/` for a Study, and
    `/content/language-in-exercises/` for the Swedish in every learner-facing
    field. Before activating content or a Journey, fetch
    `/journeys/review-before-activation/` and review against it. The guides
    describe what good input contains, not how the platform processes it. Ask
    only about material gaps; apply shared defaults to minor ones. Never
-   put company facts into the docs query; fetch the guide, then author on the
-   product side.
+   put company facts into the docs query; fetch the guide, then draft privately.
+   Save through the product workflow when requested.
 6. For a mixed request, answer the public portion from `popscale-docs`, clearly
    separate it from the authenticated portion, and obtain product state only
    from `popscale-platform`.
 7. If `current_user` returns a different company than the user intended, stop
    product reads and writes and follow the company-switch boundary below. Do not
    route the mismatch through public Docs or treat reconnect as the default.
+
+## Journey design in chat
+
+For drafting or iterating a Journey from user-provided material, use the public
+`/journeys/design-guide/` (method version `journey-design/1.0`) through discovery
+above. Record the published version used. Keep this the canonical method rather
+than copying internal planning instructions. If unavailable, state that limit;
+continue independent drafting from available published guides and the brief.
+Chat-only planning needs no product authentication or generation job. Read private
+company sources through the product connection when requested. Saving/generating
+uses the relevant product workflow and live contract; verify the supported handoff
+instead of promising an external-plan import or rerunning a planner on every turn.
+
+Choose formats from goals and source evidence within explicit restrictions.
+Distinguish preferences from requirements; preserve exact requested counts or
+surface conflicts. Keep each item self-contained, with goal, task, relevant facts,
+source support and observable success evidence. Adapt progression and question
+counts to the audience; use one primary goal per Coaching question. Distinguish
+described decisions from observed actions. At handoff preserve reviewed scope,
+formats, questions and sources; platform generation owns scripts and protected
+instructions. Continue independent preparation around local factual gaps under
+the shared defaults rule.
 
 ## Discovery and Polling Discipline
 
