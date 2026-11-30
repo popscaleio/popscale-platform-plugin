@@ -4,6 +4,12 @@ All notable changes to the Popscale Platform plugin are documented here.
 
 ## [Unreleased]
 
+- Use the versioned public Journey design guide for chat iteration, briefs and
+  item inputs. Preserve explicit format restrictions, relevant sources and
+  self-contained tasks; distinguish pedagogical defaults from product rules.
+  Keep chat drafts separate from saved product state and verify supported
+  handoff. Backend adoption is a separate proposal; no release bump included.
+
 - Prepare conditional guidance for one exact, server-owned Journey publication
   approval, with explicit automatic-assignment inclusion, unchanged active roots,
   atomic publication receipts and original-command recovery. Preserve individual

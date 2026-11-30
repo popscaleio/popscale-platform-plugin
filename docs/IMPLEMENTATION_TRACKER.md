@@ -766,3 +766,18 @@ Directory gates are intentionally separate from the public GitHub V1 release.
   only in a dedicated test company. No live write verification claimed here.
 - [x] Merged, tagged and published 1.5.0 separately from the backend and
   frontend deploys. Existing first-party sessions keep immutable snapshots.
+
+## Shared Journey design — candidate (2026-11-30)
+
+- Canonical public method: `/journeys/design-guide/`, `journey-design/1.0`.
+- Routing supports chat-only iteration without product jobs; authenticated
+  reads and supported writes retain their product boundaries and approvals.
+- Explicit format restrictions apply to new, linked and reused items. Counts,
+  source evidence and self-contained tasks survive handoff; pedagogical
+  recommendations adapt to audience and goal.
+- Backend method adoption and external-plan handoff improvements are reported
+  separately. No backend changes, host acceptance or release claimed.
+- Synthetic acceptance cases: `docs/evaluation/shared-journey-design.md`.
+- Local verification: 93 unit/contract/package tests, release validation, both
+  changed skill validators and live read-only Docs MCP smoke passed. Runtime
+  text: 22,844 words within the existing 23,000-word ceiling (29 files).

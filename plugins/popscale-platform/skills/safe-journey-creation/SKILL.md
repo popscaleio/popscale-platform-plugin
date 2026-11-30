@@ -66,7 +66,8 @@ for Journey context, duplicate names and internal identifiers.
    to the generation brief and review generated item inputs before execution.
    Preserve type, answers and total score; check numeric `round_limit` in
    proposed, normalized and saved Coaching inputs under that guide.
-   Fetch `/journeys/plan/` before writing outcome-based planning fields. Apply
+   Fetch `/journeys/plan/` and the shared `/journeys/design-guide/` through
+   routing before writing planning fields or expanding item inputs. Apply
    shared defaults to minor cadence, level or style gaps; ask only about material
    choices or purpose/audience/behavior that cannot be inferred.
 4. Reuse the request and fresh preflight under creation intent. Batch reads.
@@ -87,7 +88,9 @@ for Journey context, duplicate names and internal identifiers.
    values. Reject forward or self references. Compare saved
    `journey_title`, language, section counts, formats, per-item minutes and
    total duration to the last approved brief, including after source-driven
-   recreation. `format_mix` is advice. Correct drift to already approved,
+   recreation. Distinguish format preferences from explicit restrictions; honor
+   restrictions across new, reused and linked items using supported fields.
+   Verify live `format_mix` semantics; surface conflicts. Correct drift to approved,
    server-valid values with `journey_plan_update_overview`, then re-read before
    review; do not invent fixed platform estimates. Stop on conflicting totals.
    A Next Generation Episode item estimated above 10 minutes cannot fit the
