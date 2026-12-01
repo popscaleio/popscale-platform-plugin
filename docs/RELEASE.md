@@ -40,6 +40,15 @@ Then perform read-only OAuth smoke tests in clean Codex and Claude installations
 
 ## Role assignment release — 1.6.11
 
+The separate bulk-assignment source candidate is not part of the published
+1.6.11 package. Before releasing it, verify compatible implementations of
+`admin_membership_role_units_add_bulk`, `admin_role_assignment_job_get` and
+`admin_role_assignment_job_retry`, their selection-bound human approval and
+durable per-person native receipts. Bind their verified backend source commits
+in the compatibility fixture and run the [bulk host cases](evaluation/bulk-role-assignment.md).
+Package tests do not prove queue recovery, host behavior or deployed support.
+Version changes and publication need separate authorization.
+
 Before publication, deploy the compatible `admin_membership_role_units_add`
 contract, named `role_assignment_review` version 1 and committed
 `role_assignment_verification` receipt. Record the reviewed backend source for

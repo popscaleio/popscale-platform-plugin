@@ -52,6 +52,8 @@ for Journey context, duplicate names and internal identifiers.
    For a person's business role and responsibility units, follow
    [role assignment](references/role-assignment.md). A role label or existing
    aggregate access does not prove that assignment is complete.
+   For several people under one approval, use the
+   [bulk workflow](references/bulk-role-assignment.md) when available.
 5. Before authoring new or rewritten input for an exercise, a Knowledge
    document, a Journey brief or a Study, fetch the matching writing guide from
    `popscale-docs` with `get_pages` and shape the input by it:

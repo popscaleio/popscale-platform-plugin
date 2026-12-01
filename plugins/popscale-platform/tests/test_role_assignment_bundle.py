@@ -10,10 +10,13 @@ spec = importlib.util.spec_from_file_location("role_assignment_bundle", ROOT / "
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 REFERENCE = "skills/route-popscale-requests/references/role-assignment.md"
+BULK_REFERENCE = "skills/route-popscale-requests/references/bulk-role-assignment.md"
 ROLE_TOOLS = {
     "admin_user_list", "admin_user_get", "admin_membership_organization_get",
     "admin_business_role_list", "admin_unit_list", "admin_unit_get",
     "admin_membership_role_units_add", "admin_membership_business_roles_set",
+    "admin_membership_role_units_add_bulk", "admin_role_assignment_job_get",
+    "admin_role_assignment_job_retry",
 }
 
 
@@ -40,9 +43,19 @@ class RoleAssignmentBundleTests(unittest.TestCase):
     def test_routing_packages_role_method_and_shared_approval_dependency(self):
         visited, references = builder.dependency_closure(self.sources, ["skills/route-popscale-requests/SKILL.md"])
         self.assertIn(REFERENCE, references)
+        self.assertIn(BULK_REFERENCE, references)
         self.assertIn("skills/route-popscale-requests/references/product-actions.md", visited)
         self.assertIn(REFERENCE, self.bundle()["required_reference_paths"])
         self.sources.pop(REFERENCE)
+        with self.assertRaisesRegex(ValueError, "Missing Markdown dependency"):
+            self.bundle()
+
+    def test_bulk_workflow_is_required_and_checksummed(self):
+        original = self.bundle()
+        self.assertIn(BULK_REFERENCE, original["required_reference_paths"])
+        self.sources[BULK_REFERENCE] += "\nInspect the original accepted job.\n"
+        self.assertNotEqual(original["skill_bundle_sha256"], self.bundle()["skill_bundle_sha256"])
+        self.sources.pop(BULK_REFERENCE)
         with self.assertRaisesRegex(ValueError, "Missing Markdown dependency"):
             self.bundle()
 
