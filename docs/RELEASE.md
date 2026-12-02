@@ -38,6 +38,24 @@ Then perform read-only OAuth smoke tests in clean Codex and Claude installations
 - host restart and credential persistence;
 - no write or mutation unless separately approved in a dedicated test company.
 
+## Release 1.6.12
+
+This release includes the merged bulk-role workflow, unified Journey publication
+and shared Journey design guidance. Production capability discovery confirms
+all three bulk tools and `journey_publish_bundle` are present. Optional admin
+scopes remain opt-in; catalog presence does not authorize an unavailable tool.
+Dedicated-staging native and MCP jobs have verified per-person role/unit/source
+receipts and preserved unrelated access. No customer writes are part of package
+publication.
+
+Record fresh-host installation/restart and behavioral cases separately from
+package, application and existing-connection checks. The release tracker lists
+unexecuted Codex/Claude cases; do not report those as passed or assume existing
+first-party conversations adopt the new snapshot automatically.
+
+The candidate notes below describe their original preparation boundaries; the
+bulk-role and Journey publication guidance are included in version 1.6.12.
+
 ## Role assignment release — 1.6.11
 
 The separate bulk-assignment source candidate is not part of the published

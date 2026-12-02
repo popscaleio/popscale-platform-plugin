@@ -91,7 +91,7 @@ To publish a new version:
 See the [release runbook](docs/RELEASE.md) for the full checks, artifact rules,
 and directory-submission gates.
 
-### Bulk role assignments — local candidate
+### Bulk role assignments
 
 With a compatible backend and review UI, prepare several explicit role/unit
 assignments with `admin_membership_role_units_add_bulk`. Review the complete
@@ -101,10 +101,10 @@ the returned job with `admin_role_assignment_job_get`; use
 `admin_role_assignment_job_retry` only for eligible failed rows under unchanged
 approval. Existing individual assignments remain available.
 
-This source candidate is not a published plugin release or evidence that those
-tools are deployed. Follow live capability/batch bounds, verify committed
-per-person receipts, and complete authorized clean-host acceptance before
-publishing. Customer data stays in the authenticated product connection.
+Available in plugin version 1.6.12 with a compatible backend and review UI.
+Follow live capability/batch bounds and verify committed per-person receipts;
+installation does not grant optional administration access or approve changes.
+Customer data stays in the authenticated product connection.
 
 ## Verify a clean install
 

@@ -4,24 +4,21 @@ All notable changes to the Popscale Platform plugin are documented here.
 
 ## [Unreleased]
 
-- Prepare conditional guidance for multi-person role assignments with one
-  authenticated selection-bound approval, a durable background job and verified
-  per-person receipts. Retry only failed unchanged rows in the accepted job;
-  retain individual assignments and scope/source checks. This is a local source
-  candidate requiring matching backend/review deployment and separate host
-  acceptance; no version bump or publication is included.
+## [1.6.12] - 2026-12-02
+
+- Assign roles to multiple explicitly identified people through one selected
+  review and a durable background job. Verify each person's committed role,
+  unit and permission-source receipt; preserve unrelated access and retry only
+  eligible failed rows under the accepted approval. Keep individual assignments.
+
+- Publish a supported Journey and its ready Coaching/Roleplay sessions through
+  one exact server-owned approval. Preserve individual publication and existing
+  active content; include new participant assignments only when explicitly
+  reviewed, and distinguish queued allocation from delivery.
 
 - Use the versioned public Journey design guide for chat iteration, briefs and
   item inputs. Preserve explicit format restrictions, relevant sources and
-  self-contained tasks; distinguish pedagogical defaults from product rules.
-  Keep chat drafts separate from saved product state and verify supported
-  handoff. Backend adoption is a separate proposal; no release bump included.
-
-- Prepare conditional guidance for one exact, server-owned Journey publication
-  approval, with explicit automatic-assignment inclusion, unchanged active roots,
-  atomic publication receipts and original-command recovery. Preserve individual
-  publication. This candidate requires matching backend/review deployment and
-  separate host acceptance; no version bump or publication is included.
+  self-contained tasks; keep chat drafts separate from saved product state.
 
 ## [1.6.11] - 2026-11-25
 
