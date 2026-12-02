@@ -4,6 +4,13 @@ All notable changes to the Popscale Platform plugin are documented here.
 
 ## [Unreleased]
 
+- Prepare conditional guidance for multi-person role assignments with one
+  authenticated selection-bound approval, a durable background job and verified
+  per-person receipts. Retry only failed unchanged rows in the accepted job;
+  retain individual assignments and scope/source checks. This is a local source
+  candidate requiring matching backend/review deployment and separate host
+  acceptance; no version bump or publication is included.
+
 - Use the versioned public Journey design guide for chat iteration, briefs and
   item inputs. Preserve explicit format restrictions, relevant sources and
   self-contained tasks; distinguish pedagogical defaults from product rules.

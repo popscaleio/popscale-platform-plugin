@@ -1,6 +1,31 @@
 # V1 implementation tracker
 
-Last updated: 2026-11-26
+Last updated: 2026-12-01
+
+## Bulk role assignments — local candidate
+
+- [x] Add a reachable conditional bulk workflow for exact explicit people,
+  roles and responsibility units; retain individual assignment safeguards.
+- [x] Distinguish a human-approved selected subset and durable job acceptance
+  from per-person verified completion. No chat return or generic execution is
+  required after the dedicated approval.
+- [x] Preserve stable command/job identity, failed-row-only retries, current
+  authority and fresh review for materially changed rows.
+- [x] Review `safe-journey-creation`: unchanged; organization role assignment
+  neither publishes content nor overrides participant selection rules.
+- [x] Bind the three additive tool names to local backend source
+  `0936586da3dae778525583396af14106648685d6`; source identity does not assert deployment.
+- [x] Pass all 94 package tests, release validation, public read-only Docs MCP
+  smoke and whitespace checks. Runtime text is 22,979 words and 177,746
+  characters across 30 reachable files, within the unchanged limits; the bundle
+  requires 110 product tools.
+- [ ] Verify compatible deployment and authorized clean Codex/Claude behavior
+  before a separately approved release.
+
+The manifest version, OAuth scopes, six skill entrypoints, exact MCP endpoints
+and hard runtime limits remain unchanged. No plugin release or customer write
+is part of this local implementation. Compacted single-assignment wording
+retains its complete preview/source/receipt requirements.
 
 ## Unified Journey publication — unreleased candidate
 

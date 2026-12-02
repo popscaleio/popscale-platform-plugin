@@ -12,7 +12,7 @@ intent, possibly combined. Combined intent retains each server approval; only an
 explicitly supported server-owned bundle shares one exact approval.
 
 Follow live capabilities, schemas, quotes and ProductAction review. After
-approval, execute without another chat yes. Changed/expired/different proposals
+approval, follow execution/job continuation without another chat yes. Changed/expired/different proposals
 need fresh approval. Quality checks/checklists are work, not extra consent
 gates.
 
@@ -37,8 +37,9 @@ per exact intent. After transport uncertainty reuse it with identical payload;
 never duplicate work. `product_action_prepare` freezes without execution.
 
 Show targets, changes, revision, audience, credit effects, expiry and unchanged
-`review_url`: **Review and approve in Popscale, then return to this
-conversation.** `action_url` is machine-only. Missing/null links block review;
+`review_url`: **Review and approve in Popscale.** Ordinary actions then need
+execution; bulk role approval starts its own background job without a chat
+return. Follow the specific workflow. `action_url` is machine-only. Missing/null links block review;
 never guess URLs or request tokens. Chat cards are optional.
 
 Popscale registers exact human approval. Chat yes, host tool confirmation and

@@ -61,6 +61,22 @@ conversations retain frozen profiles; verify the new session's version, source
 commit and bundle digest. Package checks alone prove neither host behavior nor
 adoption, and live writes require separate authorization in a dedicated company.
 
+### Bulk assignments — local candidate
+
+When live capabilities include the three new bulk tools, use
+`admin_membership_role_units_add_bulk` for an explicit multi-person request.
+One authenticated review selects the exact person/role/unit subset and accepts
+a durable job; no return to chat or generic action execution is needed.
+`admin_role_assignment_job_get` follows per-person receipts, and
+`admin_role_assignment_job_retry` retries only eligible failed unchanged rows.
+Changed prerequisites require new review; unselected rows never run.
+
+This guidance is an unreleased source candidate. Matching backend and frontend
+must be deployed before a separately approved plugin release and clean-host
+acceptance. Keep existing individual assignments available and follow live
+bounds. See the [bulk workflow](../plugins/popscale-platform/skills/route-popscale-requests/references/bulk-role-assignment.md)
+and [acceptance cases](evaluation/bulk-role-assignment.md).
+
 ## Codex
 
 ```bash
