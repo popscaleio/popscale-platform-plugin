@@ -55,13 +55,13 @@ capability or receipt proof requires an explicit limitation, not a substitute
 grant. See the [role assignment workflow](../plugins/popscale-platform/skills/route-popscale-requests/references/role-assignment.md)
 and [synthetic host cases](evaluation/role-assignment.md).
 
-Deploy the compatible backend before separately publishing this candidate.
-Test fresh Codex and Claude conversations after installation/reload. First-party
-conversations retain frozen profiles; verify the new session's version, source
+Use a compatible backend and test fresh Codex and Claude conversations after
+installation/reload. First-party conversations retain frozen profiles; verify
+the new session's version, source
 commit and bundle digest. Package checks alone prove neither host behavior nor
 adoption, and live writes require separate authorization in a dedicated company.
 
-### Bulk assignments — local candidate
+### Bulk assignments
 
 When live capabilities include the three new bulk tools, use
 `admin_membership_role_units_add_bulk` for an explicit multi-person request.
@@ -71,10 +71,10 @@ a durable job; no return to chat or generic action execution is needed.
 `admin_role_assignment_job_retry` retries only eligible failed unchanged rows.
 Changed prerequisites require new review; unselected rows never run.
 
-This guidance is an unreleased source candidate. Matching backend and frontend
-must be deployed before a separately approved plugin release and clean-host
-acceptance. Keep existing individual assignments available and follow live
-bounds. See the [bulk workflow](../plugins/popscale-platform/skills/route-popscale-requests/references/bulk-role-assignment.md)
+This guidance ships in version 1.6.12 and requires a compatible backend and
+review UI. Optional administration scopes and current permissions still apply;
+installing the plugin does not approve any assignment. Keep existing individual
+assignments available and follow live bounds. See the [bulk workflow](../plugins/popscale-platform/skills/route-popscale-requests/references/bulk-role-assignment.md)
 and [acceptance cases](evaluation/bulk-role-assignment.md).
 
 ## Codex
@@ -287,7 +287,7 @@ version remains unverified. Updating public skills does not require replacing
 the user's editable product instructions.
 
 
-## Unified Journey publication candidate
+## Unified Journey publication
 
 A compatible deployment can expose `journey_publish_bundle` for one exact human
 approval of a draft Journey with at most 20 current items and ready
@@ -307,8 +307,8 @@ access. Report queued assignments separately from completed allocation. Individu
 own platform approvals; a denied or unsupported bundle is not a reason to
 bypass server checks through individual commands.
 
-This unreleased candidate needs the matching backend/review contract and clean
-host verification before release. The text bundle requires the new tool; it
-must not be installed as a compatible snapshot on an older deployment. Product
-capabilities, current rights and server validation remain authoritative. No
-endpoint, credential, version or live product state is changed here.
+Version 1.6.12 includes this guidance. The text bundle requires the matching
+backend/review contract and new tool; it must not be installed as a compatible
+snapshot on an older deployment. Verify fresh host behavior after installation.
+Product capabilities, current rights and server validation remain authoritative.
+Installing the plugin changes no endpoint, credential or live product state.

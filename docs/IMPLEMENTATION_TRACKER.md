@@ -1,6 +1,33 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
+
+## Plugin release 1.6.12
+
+- [x] Merge the authorized bulk-role source and prepare the next release from
+  current main, including the already merged Journey publication and shared
+  Journey design guidance.
+- [x] Align both host manifests, Claude marketplace, validator and package-test
+  versions. Keep all MCP URLs, OAuth scopes and runtime limits unchanged.
+- [x] Verify the production catalog contains all three bulk tools and
+  `journey_publish_bundle`. The existing connection lacks admin scopes;
+  unavailable tools were not called or bypassed.
+- [x] Verify authorized dedicated-staging native and MCP role jobs through
+  committed receipts, complete role-owned permissions and preserved unrelated
+  roles/own units/access. Live native coverage used eight test memberships;
+  larger batches and excluded-row scenarios have synthetic coverage.
+- [x] Pass all 94 release-version package tests, tag validation, public Docs
+  smoke, whitespace checks and final public/private-boundary review.
+- [ ] Verify a clean committed bundle build and the published release assets.
+- [ ] Merge the release preparation PR, push annotated tag `v1.6.12`, and verify
+  the release workflow, archive, public skills JSON and checksum.
+- [ ] Fresh Codex/Claude installation, restart and full behavioral acceptance
+  are not executed. Existing-connection discovery and application tests do not
+  prove clean-host behavior or new first-party snapshot adoption. Existing
+  conversations retain their frozen profiles.
+
+The following source-preparation sections record earlier candidate status;
+version 1.6.12 includes both the bulk-role and Journey publication guidance.
 
 ## Bulk role assignments — local candidate
 
