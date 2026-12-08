@@ -109,7 +109,8 @@ Customer data stays in the authenticated product connection.
 ## Sketch a Journey before building
 
 In a file-capable host, ask for a **Journey sketch** or invoke `$journey-sketch`.
-The skill builds two private, self-contained HTML views from a local JSON plan.
+The skill builds two private, self-contained HTML views with Popscale branding
+from a local JSON plan.
 The participant view shows the learner-facing task and Roleplay opening line.
 The reviewer view shows all fields, answers, scores and proposed test dialogues.
 Use its scenario matrix to compare customers and open individual profiles.

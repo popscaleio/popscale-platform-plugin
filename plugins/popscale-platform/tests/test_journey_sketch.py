@@ -96,7 +96,11 @@ class JourneySketchTests(unittest.TestCase):
         self.assertNotIn(payload, html)
         self.assertIn("&lt;/script&gt;&lt;img", html)
         self.assertIn("default-src 'none'", html)
-        self.assertNotIn("<img", html)
+        self.assertEqual(html.count("<img"), 1)
+        self.assertIn('<img class="wordmark" src="data:image/png;base64,', html)
+        self.assertIn('url("data:font/woff2;base64,', html)
+        self.assertIn('url("data:image/jpeg;base64,', html)
+        self.assertNotIn('src="https://', html)
 
     def test_participant_document_excludes_internal_content_from_source(self):
         revision, review = sketch.render(self.plan, self.template)

@@ -5,11 +5,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 from string import Template
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "sketch.html"
+ASSETS = Path(__file__).resolve().parents[1] / "assets"
+TEMPLATE = ASSETS / "sketch.html"
 FORMATS = {
     "episode": "Episode",
     "flashcard_deck": "Flashcards",
@@ -26,7 +28,8 @@ SCENARIO_COLUMNS = ("title", "situation", "objection", "practice_focus", "diffic
 DIFFICULTIES = ("easy", "medium", "hard")
 LABELS = {
     "en": {
-        "review_label": "Review draft · revision", "audience_label": "Audience",
+        "review_label": "Reviewer view", "revision": "Revision", "skip_link": "Skip to content",
+        "audience_label": "Audience",
         "method_label": "Design guide", "goals": "Learning goals",
         "open_questions": "Open questions", "picker": "Choose a track",
         "optional": "Independent practice", "shared": "Shared item",
@@ -43,7 +46,8 @@ LABELS = {
         "profile": "Customer profile", "easy": "Easy", "medium": "Medium", "hard": "Hard",
     },
     "sv": {
-        "review_label": "Granskningsutkast · version", "audience_label": "Målgrupp",
+        "review_label": "Granskarvy", "revision": "Version", "skip_link": "Hoppa till innehållet",
+        "audience_label": "Målgrupp",
         "method_label": "Designguide", "goals": "Lärandemål",
         "open_questions": "Öppna frågor", "picker": "Välj spår",
         "optional": "Frivillig träning", "shared": "Gemensamt moment",
@@ -267,23 +271,36 @@ def item_html(item, shared, labels, *, participant=False):
         trials = dialogues_html(item["test_dialogues"], labels) if item.get("test_dialogues") else ""
         fields = f'<p>{text(item["goal"])}</p>{fields}{tables}{sources}{trials}'
     heading = (f'<span class="format">{FORMATS[item["format"]]}{badge}</span>'
-               f'{text(item["title"])} <span class="time">· {item["minutes"]} min</span>')
+               f'<span class="exercise-title">{text(item["title"])}</span>'
+               f'<span class="time">{item["minutes"]} min</span>')
     if not fields:
         return f'<p class="exercise">{heading}</p>'
     return (
-        f'<details><summary>{heading}</summary><div class="body">{fields}</div></details>'
+        f'<details class="exercise-row"><summary>{heading}</summary><div class="body">{fields}</div></details>'
     )
+
+
+def data_url(filename, media_type):
+    encoded = b64encode((ASSETS / filename).read_bytes()).decode("ascii")
+    return f"data:{media_type};base64,{encoded}"
 
 
 def render(plan, template, *, participant=False):
     items, shared = validate(plan)
     labels = LABELS.get(plan["language"].lower().split("-")[0], LABELS["en"])
+    template = Template(template).safe_substitute(
+        inter_font=data_url("inter.woff2", "font/woff2"),
+        font_license=(ASSETS / "inter-OFL.txt").read_text(encoding="utf-8"),
+        cover_image=data_url("popscale-background-light.jpg", "image/jpeg"),
+        wordmark=data_url("popscale-wordmark-purple.png", "image/png"),
+    )
     snapshot = json.dumps(plan, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
     revision = hashlib.sha256((template + "\0" + snapshot).encode("utf-8")).hexdigest()
-    overview = metadata = matrix = ""
-    revision_label = labels["participant_preview"]
+    overview = metadata = matrix = revision_note = ""
+    view_label = labels["participant_preview"]
     if not participant:
-        revision_label = f'{labels["review_label"]} <code>{revision}</code>'
+        view_label = labels["review_label"]
+        revision_note = f'<p class="revision">{labels["revision"]} <code>{revision}</code></p>'
         metadata = (f'<p><strong>{labels["audience_label"]}</strong> {text(plan["audience"])}</p>'
                     f'<p><strong>{labels["method_label"]}</strong> {text(plan["method_version"])}</p>')
         overview = f'<section class="overview"><h2>{labels["goals"]}</h2>{list_html(plan["goals"])}'
@@ -320,7 +337,8 @@ def render(plan, template, *, participant=False):
         optional = f'<section class="optional"><h2>{labels["optional"]}</h2>{body}</section>'
 
     html = Template(template).substitute(
-        language=text(plan["language"]), title=text(plan["title"]), revision_label=revision_label,
+        language=text(plan["language"]), title=text(plan["title"]), view_label=view_label,
+        revision_note=revision_note, skip_link=labels["skip_link"],
         metadata=metadata, overview=overview, controls=controls, tracks="".join(tracks), optional=optional,
         matrix=matrix,
     )
