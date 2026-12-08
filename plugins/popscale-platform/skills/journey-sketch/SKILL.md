@@ -24,7 +24,9 @@ only product terms.
 2. Produce the two local views from the skill directory or use absolute paths.
    Run `python3 scripts/render_sketch.py render PLAN.json REVIEW.html` for the
    reviewer view, with fields, scores, proposed test dialogues and its review
-   version. Run `python3 scripts/render_sketch.py render-participant PLAN.json PARTICIPANT.html`
+   version. For a Roleplay with several customer profiles, use a scenario
+   matrix to compare situations, objections, practice focus and difficulty.
+   Run `python3 scripts/render_sketch.py render-participant PLAN.json PARTICIPANT.html`
    for the pre-exercise participant preview. Deliver both links with the
    reviewer revision. The participant file contains explicitly
    participant-facing text and the Roleplay opening line. Check that the task

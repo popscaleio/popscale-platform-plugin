@@ -133,6 +133,46 @@ class JourneySketchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "belong to Roleplay"):
             sketch.render(self.plan, self.template)
 
+    def test_scenario_matrix_links_to_each_profile_once(self):
+        practice = self.plan["items"][-1]
+        roleplay = self.plan["items"][-2]
+        first = {
+            "title": "The visitor with a library card",
+            "situation": "The visitor has never used a self-service kiosk.",
+            "objection": "I usually borrow at the desk.",
+            "practice_focus": "Explain how to check out a book.",
+            "difficulty": "easy",
+            "profile": "The visitor wants staff nearby for the first attempt.",
+        }
+        second = {
+            "title": "The visitor looking for an archived newspaper",
+            "situation": "The visitor has an incomplete publication date.",
+            "objection": "I already tried the main catalog.",
+            "practice_focus": "Clarify the date range and demonstrate an archive search.",
+            "difficulty": "hard",
+        }
+        roleplay["scenarios"] = [first]
+        practice["scenarios"] = [second]
+        revision, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        for index, scenario in enumerate((first, second), 1):
+            anchor = f"scenario-{index}"
+            self.assertEqual(review.count(f'<a href="#{anchor}" data-scenario-link>'), 1)
+            self.assertEqual(review.count(f'<details id="{anchor}"'), 1)
+            for key, value in scenario.items():
+                if key != "difficulty":
+                    self.assertIn(value, review)
+                    self.assertNotIn(value, participant)
+        for label in ("Situation", "Invändning", "Träningsfokus", "Svårighetsgrad", "Lätt", "Svår"):
+            self.assertIn(label, review)
+        self.assertNotIn('<section class="matrix"', participant)
+        second["difficulty"] = "medium"
+        self.assertNotEqual(revision, sketch.render(self.plan, self.template)[0])
+        self.assertEqual(participant, sketch.render(self.plan, self.template, participant=True)[1])
+        second["difficulty"] = "unspecified"
+        with self.assertRaisesRegex(ValueError, "Scenario difficulty"):
+            sketch.render(self.plan, self.template)
+
     def test_rejects_duplicate_and_unplaced_items(self):
         self.plan["tracks"][0]["sections"][1]["item_ids"] += ["intro"]
         with self.assertRaisesRegex(ValueError, "distinct"):

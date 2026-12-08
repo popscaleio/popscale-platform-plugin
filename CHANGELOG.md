@@ -7,7 +7,8 @@ All notable changes to the Popscale Platform plugin are documented here.
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned
   overview and its exercise inputs before authorizing app input preparation.
   Render a participant preview and compare proposed Roleplay outcomes and
-  assessment evidence in the reviewer view.
+  assessment evidence in the reviewer view. Compare customer scenarios by
+  situation, objection, practice focus and difficulty in a linked matrix.
 
 ## [1.6.12] - 2026-12-02
 

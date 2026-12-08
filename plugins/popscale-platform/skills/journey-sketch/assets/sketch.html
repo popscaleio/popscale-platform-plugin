@@ -18,7 +18,7 @@
     h1, h2, h3, h4, p, li, summary, td { overflow-wrap: anywhere; }
     .revision { font-size: .85rem; color: #ead9ff; }
     .revision code { overflow-wrap: anywhere; }
-    .overview, .track, .optional { margin-block: 1.25rem; }
+    .overview, .track, .optional, .matrix { margin-block: 1.25rem; }
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-block: 1.25rem; }
     .controls[hidden] { display: none; }
     select { font: inherit; max-width: 100%; padding: .55rem; border: 1px solid #8065a2; border-radius: .55rem; color: inherit; background: #fff; }
@@ -38,6 +38,11 @@
     th, td { border-bottom: 1px solid #dfd5e9; padding: .5rem; text-align: start; vertical-align: top; }
     th { background: #f7f3fa; }
     .points { white-space: nowrap; text-align: end; }
+    .matrix a, .overview a { color: #4b1693; text-underline-offset: .15em; }
+    .scenario-table { border: 1px solid #dfd5e9; border-radius: .7rem; background: white; }
+    .scenario-table table { min-width: 44rem; }
+    .scenario-profile { scroll-margin-block: .75rem; }
+    .profile { white-space: pre-wrap; }
     .transcript { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: .4rem .8rem; }
     .transcript dt { font-weight: 650; color: #55347f; overflow-wrap: anywhere; }
     .transcript dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -61,6 +66,7 @@
     $controls
     $tracks
     $optional
+    $matrix
   </main>
   <script>
     const picker = document.getElementById("track-picker");
@@ -72,6 +78,19 @@
       picker.addEventListener("change", showTrack);
       showTrack();
       picker.closest(".controls").hidden = false;
+    }
+    const matrix = document.getElementById("scenario-matrix");
+    if (matrix) {
+      function openScenario(hash) {
+        const profile = document.getElementById(hash.slice(1));
+        if (profile?.matches(".scenario-profile")) profile.open = true;
+      }
+      matrix.addEventListener("click", event => {
+        const link = event.target.closest("a[data-scenario-link]");
+        if (link) openScenario(link.hash);
+      });
+      window.addEventListener("hashchange", () => openScenario(window.location.hash));
+      openScenario(window.location.hash);
     }
   </script>
 </body>

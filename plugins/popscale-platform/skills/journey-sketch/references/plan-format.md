@@ -43,6 +43,12 @@ user needs to approve in the visible sketch before handing it off.
   The assessment describes the observable behavior that merits credit or
   feedback. The reviewer view uses these local examples for review and pilot
   planning.
+- `scenarios` for Roleplay: rows with `title`, `situation`, `objection`,
+  `practice_focus` and `difficulty` (`easy`, `medium` or `hard`). An optional
+  `profile` contains the fuller customer information. The reviewer's matrix
+  links each row to its profile, including profiles for independent practice.
+  Treat scenario difficulty as a reviewer judgment. The participant preview
+  contains the explicitly designated learner fields and opening line.
 
 Use the same item ID in multiple tracks when they intentionally share the same
 content and customer. Use different IDs for encounters that select different

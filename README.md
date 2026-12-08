@@ -112,6 +112,7 @@ In a file-capable host, ask for a **Journey sketch** or invoke `$journey-sketch`
 The skill builds two private, self-contained HTML views from a local JSON plan.
 The participant view shows the learner-facing task and Roleplay opening line.
 The reviewer view shows all fields, answers, scores and proposed test dialogues.
+Use its scenario matrix to compare customers and open individual profiles.
 Review its exact revision before asking Popscale to prepare the app inputs.
 
 File rendering is included in the repository plugin package. The text-only

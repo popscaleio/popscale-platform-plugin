@@ -22,6 +22,8 @@ TABLES = {
     "cards": ("flashcard_deck", ("front", "back")),
     "criteria": ("roleplay", ("name", "description", "max_points")),
 }
+SCENARIO_COLUMNS = ("title", "situation", "objection", "practice_focus", "difficulty")
+DIFFICULTIES = ("easy", "medium", "hard")
 LABELS = {
     "en": {
         "review_label": "Review draft · revision", "audience_label": "Audience",
@@ -36,6 +38,9 @@ LABELS = {
         "participant_preview": "Participant preview", "starting_line": "Customer’s opening line",
         "test_dialogues": "Proposed test dialogues", "customer": "Customer",
         "expected_outcome": "Expected customer reaction", "assessment": "What to assess",
+        "scenario_matrix": "Scenario matrix", "title": "Scenario", "situation": "Situation",
+        "objection": "Objection", "practice_focus": "Practice focus", "difficulty": "Difficulty",
+        "profile": "Customer profile", "easy": "Easy", "medium": "Medium", "hard": "Hard",
     },
     "sv": {
         "review_label": "Granskningsutkast · version", "audience_label": "Målgrupp",
@@ -50,6 +55,9 @@ LABELS = {
         "participant_preview": "Deltagarvy", "starting_line": "Kundens öppningsreplik",
         "test_dialogues": "Föreslagna provsamtal", "customer": "Kund",
         "expected_outcome": "Förväntad kundreaktion", "assessment": "Vad som bedöms",
+        "scenario_matrix": "Scenariomatris", "title": "Scenario", "situation": "Situation",
+        "objection": "Invändning", "practice_focus": "Träningsfokus", "difficulty": "Svårighetsgrad",
+        "profile": "Kundprofil", "easy": "Lätt", "medium": "Medel", "hard": "Svår",
     },
 }
 
@@ -89,7 +97,7 @@ def validate(plan):
     items = {}
     for item in entries(plan["items"]):
         object_fields(item, ("id", "format", "title", "minutes", "goal", "fields"),
-                      ("sources", "starting_line", "test_dialogues", *TABLES))
+                      ("sources", "starting_line", "test_dialogues", "scenarios", *TABLES))
         item_id = item["id"]
         text(item_id)
         if item_id in items:
@@ -107,8 +115,8 @@ def validate(plan):
                 raise ValueError("Field audience must be learner or author")
         for source in entries(item.get("sources", []), True):
             text(source)
-        if {"starting_line", "test_dialogues"} & item.keys() and item["format"] != "roleplay":
-            raise ValueError("Opening lines and test dialogues belong to Roleplay")
+        if {"starting_line", "test_dialogues", "scenarios"} & item.keys() and item["format"] != "roleplay":
+            raise ValueError("Opening lines, test dialogues and scenarios belong to Roleplay")
         if "starting_line" in item:
             text(item["starting_line"])
         for dialogue in entries(item.get("test_dialogues", []), True):
@@ -120,6 +128,12 @@ def validate(plan):
                 if turn["speaker"] not in ("customer", "learner"):
                     raise ValueError("Dialogue speakers must be customer or learner")
                 text(turn["text"])
+        for scenario in entries(item.get("scenarios", []), True):
+            object_fields(scenario, SCENARIO_COLUMNS, ("profile",))
+            for value in scenario.values():
+                text(value)
+            if scenario["difficulty"] not in DIFFICULTIES:
+                raise ValueError("Scenario difficulty must be easy, medium or hard")
         for key, (kind, columns) in TABLES.items():
             if key not in item:
                 continue
@@ -201,6 +215,42 @@ def dialogues_html(dialogues, labels):
     return f'<section class="field"><h4>{labels["test_dialogues"]}</h4>{"".join(examples)}</section>'
 
 
+def scenario_matrix_html(items, labels):
+    rows = []
+    profiles = []
+    for item in items.values():
+        for scenario in item.get("scenarios", ()):
+            anchor = f"scenario-{len(rows) + 1}"
+            title = text(scenario["title"])
+            values = [text(scenario[key]) for key in SCENARIO_COLUMNS[1:-1]]
+            values.append(labels[scenario["difficulty"]])
+            cells = "".join(f"<td>{value}</td>" for value in values)
+            rows.append(
+                f'<tr><th scope="row"><a href="#{anchor}" data-scenario-link>{title}</a></th>{cells}</tr>'
+            )
+            facts = "".join(
+                f"<dt>{labels[key]}</dt><dd>{value}</dd>"
+                for key, value in zip(SCENARIO_COLUMNS[1:], values)
+            )
+            profile = (f'<h4>{labels["profile"]}</h4><p class="profile">{text(scenario["profile"])}</p>'
+                       if "profile" in scenario else "")
+            profiles.append(
+                f'<details id="{anchor}" class="scenario-profile" tabindex="-1"><summary>{title}</summary>'
+                f'<div class="body"><h3>{text(item["title"])}</h3>'
+                f'<dl class="transcript">{facts}</dl>{profile}</div></details>'
+            )
+    if not rows:
+        return ""
+    headings = "".join(f'<th scope="col">{labels[key]}</th>' for key in SCENARIO_COLUMNS)
+    return (
+        f'<section class="matrix" id="scenario-matrix" aria-labelledby="scenario-heading">'
+        f'<h2 id="scenario-heading">{labels["scenario_matrix"]}</h2>'
+        f'<div class="table scenario-table" role="region" aria-labelledby="scenario-heading" tabindex="0">'
+        f'<table><thead><tr>{headings}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+        f'{"".join(profiles)}</section>'
+    )
+
+
 def item_html(item, shared, labels, *, participant=False):
     badge = f' · {labels["shared"]}' if item["id"] in shared else ""
     fields = "".join(
@@ -230,7 +280,7 @@ def render(plan, template, *, participant=False):
     labels = LABELS.get(plan["language"].lower().split("-")[0], LABELS["en"])
     snapshot = json.dumps(plan, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
     revision = hashlib.sha256((template + "\0" + snapshot).encode("utf-8")).hexdigest()
-    overview = metadata = ""
+    overview = metadata = matrix = ""
     revision_label = labels["participant_preview"]
     if not participant:
         revision_label = f'{labels["review_label"]} <code>{revision}</code>'
@@ -239,6 +289,9 @@ def render(plan, template, *, participant=False):
         overview = f'<section class="overview"><h2>{labels["goals"]}</h2>{list_html(plan["goals"])}'
         if plan.get("open_questions"):
             overview += f'<h2>{labels["open_questions"]}</h2>{list_html(plan["open_questions"])}'
+        matrix = scenario_matrix_html(items, labels)
+        if matrix:
+            overview += f'<p><a href="#scenario-matrix">{labels["scenario_matrix"]}</a></p>'
         overview += "</section>"
     controls = ""
     if len(plan["tracks"]) > 1:
@@ -269,6 +322,7 @@ def render(plan, template, *, participant=False):
     html = Template(template).substitute(
         language=text(plan["language"]), title=text(plan["title"]), revision_label=revision_label,
         metadata=metadata, overview=overview, controls=controls, tracks="".join(tracks), optional=optional,
+        matrix=matrix,
     )
     return revision, html
 
