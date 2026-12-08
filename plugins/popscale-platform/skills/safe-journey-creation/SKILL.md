@@ -18,6 +18,9 @@ for Journey context, duplicate names and internal identifiers.
 
 ## Required Workflow
 
+For sketch handoffs, verify the approved revision and authorization to prepare
+app inputs before any write or generation call.
+
 1. Call `current_user`, then `capabilities`.
 2. Confirm active `company_admin` and the intended authenticated company. Check
    live scopes for this operation: creation/generation needs its journey/generation

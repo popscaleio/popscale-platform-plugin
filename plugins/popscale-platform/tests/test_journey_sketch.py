@@ -1,0 +1,125 @@
+import copy
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "journey-sketch"
+SCRIPT = SKILL / "scripts" / "render_sketch.py"
+spec = importlib.util.spec_from_file_location("render_sketch", SCRIPT)
+sketch = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(sketch)
+
+
+def item(key, kind, minutes):
+    return {
+        "id": key, "format": kind, "title": f"Exercise {key}", "minutes": minutes,
+        "goal": "Help a visitor choose a library service.",
+        "fields": [
+            {"label": "Task", "text": "Ask when the visitor can come.", "audience": "learner"},
+            {"label": "Other information", "text": "The example visit is on Monday.", "audience": "author"},
+        ],
+    }
+
+
+def plan_fixture():
+    intro = item("intro", "episode", 4)
+    guide = item("guide", "coaching_session", 3)
+    guide["reference_facts"] = [
+        {"question": "When does the library open?", "answer": "At ten.", "max_points": 5},
+        {"question": "What could you ask first?", "answer": "When can you visit?", "max_points": 3},
+    ]
+    deck = item("deck", "flashcard_deck", 2)
+    deck["cards"] = [{"front": "Who can borrow books?", "back": "Library card holders."}]
+    roleplay = item("call", "roleplay", 5)
+    roleplay["criteria"] = [
+        {"name": "Opening", "description": "Asks when the visitor can come.", "max_points": 2},
+    ]
+    return {
+        "schema_version": 1, "title": "Library welcome", "language": "sv-SE",
+        "audience": "Reception team", "method_version": "journey-design/1.0",
+        "goals": ["Show one suitable service."],
+        "items": [intro, guide, deck, roleplay, item("extra", "roleplay", 8)],
+        "tracks": [
+            {"title": "Track North", "sections": [
+                {"title": "Start", "item_ids": ["intro", "deck"]},
+                {"title": "Practice", "item_ids": ["guide", "call"]},
+            ]},
+            {"title": "Track South", "sections": [
+                {"title": "Start", "item_ids": ["intro", "deck"]},
+                {"title": "Practice", "item_ids": ["call"]},
+            ]},
+        ],
+        "optional_item_ids": ["extra"],
+    }
+
+
+class JourneySketchTests(unittest.TestCase):
+    def setUp(self):
+        self.template = sketch.TEMPLATE.read_text(encoding="utf-8")
+        self.plan = plan_fixture()
+
+    def test_renders_track_totals_shared_items_and_optional_practice(self):
+        revision, html = sketch.render(self.plan, self.template)
+        self.assertIn(revision, html)
+        self.assertIn('data-track="0"><h2>Track North <span class="time">14 min', html)
+        self.assertIn('data-track="1"><h2>Track South <span class="time">11 min', html)
+        self.assertEqual(html.count("Episode · Gemensamt moment"), 2)
+        self.assertIn('<td class="points">8</td></tr></tfoot>', html)
+        self.assertIn("Library card holders.", html)
+        self.assertEqual(html.count("Exercise extra"), 1)
+        self.assertIn('<section class="optional"><h2>Frivillig träning</h2>', html)
+        self.assertNotIn("$tracks", html)
+
+    def test_data_is_html_escaped_and_local(self):
+        payload = '</script><img src="https://invalid.example/">'
+        self.plan["title"] = payload
+        self.plan["items"][0]["fields"][0]["text"] = payload
+        _, html = sketch.render(self.plan, self.template)
+        self.assertNotIn(payload, html)
+        self.assertIn("&lt;/script&gt;&lt;img", html)
+        self.assertIn("default-src 'none'", html)
+        self.assertNotIn("<img", html)
+
+    def test_rejects_duplicate_and_unplaced_items(self):
+        self.plan["tracks"][0]["sections"][1]["item_ids"] += ["intro"]
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            sketch.render(self.plan, self.template)
+        self.plan = plan_fixture()
+        self.plan["optional_item_ids"] = []
+        with self.assertRaisesRegex(ValueError, "Place each item"):
+            sketch.render(self.plan, self.template)
+
+    def test_revision_binds_fields_and_template_but_not_json_whitespace(self):
+        old, _ = sketch.render(self.plan, self.template)
+        reordered = json.loads(json.dumps(self.plan, sort_keys=True))
+        self.assertEqual(old, sketch.render(reordered, self.template)[0])
+        changed = copy.deepcopy(self.plan)
+        changed["items"][1]["reference_facts"][0]["answer"] = "At eleven."
+        self.assertNotEqual(old, sketch.render(changed, self.template)[0])
+        self.assertNotEqual(old, sketch.render(self.plan, self.template + "\n")[0])
+
+    def test_cli_rejects_unreviewed_revisions_and_changed_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan_path = Path(tmp) / "plan.json"
+            preview = Path(tmp) / "preview.html"
+            plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
+
+            def command(action, *params):
+                return subprocess.run([sys.executable, str(SCRIPT), action, str(plan_path), str(preview), *params],
+                                      capture_output=True, text=True, check=False)
+
+            result = command("render")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            revision = result.stdout.strip()
+            self.assertEqual(command("verify", revision).returncode, 0)
+            self.assertNotEqual(command("verify", "approved").returncode, 0)
+            preview.write_bytes(preview.read_bytes() + b"\n")
+            self.assertNotEqual(command("verify", revision).returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

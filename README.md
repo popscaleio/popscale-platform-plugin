@@ -106,6 +106,17 @@ Follow live capability/batch bounds and verify committed per-person receipts;
 installation does not grant optional administration access or approve changes.
 Customer data stays in the authenticated product connection.
 
+## Sketch a Journey before building
+
+In a file-capable host, ask for a **Journey sketch** or invoke `$journey-sketch`.
+The skill builds a private, interactive HTML review from a local JSON plan.
+Switch tracks, open exercise inputs and review the exact version before asking
+Popscale to prepare the app inputs. The preview is self-contained and includes
+any answers and internal assessment notes in the approved review scope.
+
+File rendering is included in the repository plugin package. The text-only
+runtime bundle provides chat planning and the same approval checkpoint.
+
 ## Verify a clean install
 
 1. Ask the plugin to search public docs for `Popscale MCP plugin` and retrieve

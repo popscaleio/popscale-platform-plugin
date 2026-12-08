@@ -2,6 +2,14 @@
 
 Last updated: 2026-12-02
 
+## Journey sketch — source candidate
+
+- Add a file-capable sketch skill with a local JSON plan, standalone HTML
+  preview and exact-revision verification before authorized app input preparation.
+- Reuse the production Journey authoring and approval workflow for the handoff.
+- Keep review artifacts in private workspaces. Package and test with synthetic
+  fixtures only. Verify clean-host behavior separately before a plugin release.
+
 ## Plugin release 1.6.12
 
 - [x] Merge the authorized bulk-role source and prepare the next release from

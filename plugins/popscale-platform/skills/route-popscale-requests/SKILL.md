@@ -80,15 +80,12 @@ for Journey context, duplicate names and internal identifiers.
 
 ## Journey design in chat
 
-For drafting or iterating a Journey from user-provided material, use the public
-`/journeys/design-guide/` (method version `journey-design/1.0`) through discovery
-above. Record the published version used. Keep this the canonical method rather
-than copying internal planning instructions. If unavailable, state that limit;
-continue independent drafting from available published guides and the brief.
-Chat-only planning needs no product authentication or generation job. Read private
-company sources through the product connection when requested. Saving/generating
-uses the relevant product workflow and live contract; verify the supported handoff
-instead of promising an external-plan import or rerunning a planner on every turn.
+Discover `/journeys/design-guide/` and record its published method version
+(`journey-design/1.0`). If unavailable, state that limit and draft independently
+from published guidance and the brief. Use `$journey-sketch` for HTML in
+file-capable plugin hosts. Keep sketch work outside the app until the user approves
+the displayed revision and authorizes app input preparation. Read company sources
+only as requested. Verify the supported handoff through the live product workflow.
 
 Choose formats from goals and source evidence within explicit restrictions.
 Distinguish preferences from requirements; preserve exact requested counts or

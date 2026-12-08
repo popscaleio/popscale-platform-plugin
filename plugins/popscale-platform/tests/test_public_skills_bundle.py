@@ -76,6 +76,16 @@ class PublicSkillsBundleTests(unittest.TestCase):
         updated = json.loads(self.build(changed))
         self.assertNotEqual(bundle["skill_bundle_sha256"], updated["skill_bundle_sha256"])
 
+    def test_file_capable_sketch_stays_out_of_the_text_only_bundle(self):
+        content = sources()
+        for path in builder.LOCAL_ONLY_MARKDOWN:
+            self.assertIn(path, content)
+        body = json.loads(self.build(content))
+        self.assertFalse(any("/journey-sketch/" in path for path in body["instruction_paths"]))
+        route = content["skills/route-popscale-requests/SKILL.md"]
+        self.assertIn("$journey-sketch", route)
+        self.assertIn("the displayed revision and authorizes app input preparation", route)
+
     def test_transitive_reference_change_changes_identity(self):
         original = sources()
         before = json.loads(self.build(original))

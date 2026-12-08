@@ -4,6 +4,9 @@ All notable changes to the Popscale Platform plugin are documented here.
 
 ## [Unreleased]
 
+- Create private HTML Journey sketches in file-capable hosts. Review a versioned
+  overview and its exercise inputs before authorizing app input preparation.
+
 ## [1.6.12] - 2026-12-02
 
 - Assign roles to multiple explicitly identified people through one selected
