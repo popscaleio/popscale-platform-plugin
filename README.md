@@ -106,6 +106,19 @@ Follow live capability/batch bounds and verify committed per-person receipts;
 installation does not grant optional administration access or approve changes.
 Customer data stays in the authenticated product connection.
 
+## Sketch a Journey before building
+
+In a file-capable host, ask for a **Journey sketch** or invoke `$journey-sketch`.
+The skill builds two private, self-contained HTML views with Popscale branding
+from a local JSON plan.
+The participant view shows the learner-facing task and Roleplay opening line.
+The reviewer view shows all fields, answers, scores and proposed test dialogues.
+Use its scenario matrix to compare customers and open individual profiles.
+Review its exact revision before asking Popscale to prepare the app inputs.
+
+File rendering is included in the repository plugin package. The text-only
+runtime bundle provides chat planning and the same approval checkpoint.
+
 ## Verify a clean install
 
 1. Ask the plugin to search public docs for `Popscale MCP plugin` and retrieve

@@ -25,6 +25,13 @@ SKILLS = (
 )
 
 
+# File-capable hosts also receive the renderer and template in the plugin package.
+LOCAL_ONLY_MARKDOWN = {
+    "skills/journey-sketch/SKILL.md",
+    "skills/journey-sketch/references/plan-format.md",
+}
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
 
@@ -95,6 +102,7 @@ def build_bundle(sources, version, commit, contract):
         raise ValueError("A stable semantic plugin version is required")
     if contract["tool_contract_version"] != CONTRACT:
         raise ValueError("Unsupported tool contract")
+    sources = {path: body for path, body in sources.items() if path not in LOCAL_ONLY_MARKDOWN}
     for path, content in sources.items():
         parts = PurePosixPath(path).parts
         if (not path.startswith("skills/") or "\\" in path or

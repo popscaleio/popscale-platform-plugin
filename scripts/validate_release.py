@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "popscale-platform"
-EXPECTED_VERSION = "1.6.12"
+EXPECTED_VERSION = "1.6.13"
 EXPECTED_SERVERS = {
     "popscale-platform": {"type": "http", "url": "https://app.popscale.io/mcp/"},
     "popscale-docs": {"type": "http", "url": "https://docs.popscale.io/mcp"},
@@ -30,6 +30,14 @@ REQUIRED_FILES = (
     PLUGIN / "skills" / "safe-content-administration" / "SKILL.md",
     PLUGIN / "skills" / "safe-interview-administration" / "SKILL.md",
     PLUGIN / "skills" / "safe-journey-creation" / "SKILL.md",
+    PLUGIN / "skills" / "journey-sketch" / "SKILL.md",
+    PLUGIN / "skills" / "journey-sketch" / "references" / "plan-format.md",
+    PLUGIN / "skills" / "journey-sketch" / "assets" / "sketch.html",
+    PLUGIN / "skills" / "journey-sketch" / "assets" / "inter.woff2",
+    PLUGIN / "skills" / "journey-sketch" / "assets" / "inter-OFL.txt",
+    PLUGIN / "skills" / "journey-sketch" / "assets" / "popscale-background-light.jpg",
+    PLUGIN / "skills" / "journey-sketch" / "assets" / "popscale-wordmark-purple.png",
+    PLUGIN / "skills" / "journey-sketch" / "scripts" / "render_sketch.py",
     PLUGIN / "skills" / "safe-product-feedback" / "SKILL.md",
     ROOT / "SECURITY.md",
     ROOT / "LICENSE",

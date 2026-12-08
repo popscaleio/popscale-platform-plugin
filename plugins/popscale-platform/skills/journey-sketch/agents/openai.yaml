@@ -1,0 +1,6 @@
+interface:
+  display_name: "Journey-skiss"
+  short_description: "Granska en Journey före bygget"
+  default_prompt: "Använd $journey-sketch för att skapa en privat HTML-skiss som jag kan granska före bygget i Popscale."
+policy:
+  allow_implicit_invocation: true

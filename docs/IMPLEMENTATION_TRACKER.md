@@ -1,6 +1,22 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-02
+Last updated: 2026-12-08
+
+## Journey sketch release — 1.6.13
+
+- Add a file-capable sketch skill that renders a local JSON plan into branded
+  participant and reviewer HTML. Include proposed Roleplay dialogues, expected
+  outcomes and assessment evidence in the reviewer view.
+- Include a reviewer scenario matrix with profile links for Journey and
+  independent practice Roleplays. Verify the approved plan and reviewer
+  revision before authorizing app input preparation.
+- Keep review artifacts in private workspaces. The repository has generic
+  implementation, approved brand assets and synthetic test fixtures.
+- Check both views locally. Verify the approved handoff with synthetic Coaching
+  and Roleplay inputs in a dedicated staging tenant, stopping at saved and
+  validated inputs.
+- Record clean-host OAuth and behavioral acceptance separately from package
+  validation and staging verification.
 
 ## Plugin release 1.6.12
 
