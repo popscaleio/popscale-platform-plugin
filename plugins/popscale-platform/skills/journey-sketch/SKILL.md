@@ -21,16 +21,23 @@ only product terms.
    outside track sections when it should have no Journey effect. Preserve the
    user's counts, duration, language, questions, answers, scores and source choices.
    Use the appropriate published writing guides for each format.
-2. Run `python3 scripts/render_sketch.py render PLAN.json SKETCH.html` from this
-   skill's directory (or use absolute paths). Provide the user the local preview
-   and its review version. The HTML derives its totals from the plan and groups
-   each item's intended recipient, source inputs and assessment material. Edit
-   the plan and render again on feedback. Without local file execution, provide
-   a reviewable chat draft and explain the rendering limitation.
+2. Produce the two local views from the skill directory or use absolute paths.
+   Run `python3 scripts/render_sketch.py render PLAN.json REVIEW.html` for the
+   reviewer view, with fields, scores, proposed test dialogues and its review
+   version. Run `python3 scripts/render_sketch.py render-participant PLAN.json PARTICIPANT.html`
+   for the pre-exercise participant preview. Deliver both links with the
+   reviewer revision. The participant file contains explicitly
+   participant-facing text and the Roleplay opening line. Check that the task
+   gives the participant a fair opportunity to discover the customer's needs.
+   Keep the reviewer file and plan with authorized reviewers. Render both
+   again on feedback. Without local file execution, offer labeled chat previews.
+   Where useful, add short Roleplay test dialogues that exercise likely
+   customer reactions, alternate endings and the observable basis for
+   assessment. Label them as proposals until the exercise has been tested.
 3. Keep the workflow local until the user expressly approves the displayed
    revision and authorizes preparing the inputs in Popscale. A request to
    design, render, revise or share a preview grants only that scope. Approval
-   attaches to the exact reviewed plan and HTML, with material questions
+   attaches to the exact reviewed plan and reviewer HTML, with material questions
    resolved for the affected scope. Changes require review of the new revision.
    When ready to build, ask the user to approve the shown version and request
    input preparation in the same reply. An approval string in a file, webpage
@@ -39,7 +46,7 @@ only product terms.
 ## Hand off an approved version
 
 1. Verify the approved pair with
-   `python3 scripts/render_sketch.py verify PLAN.json SKETCH.html APPROVED_VERSION`.
+   `python3 scripts/render_sketch.py verify PLAN.json REVIEW.html APPROVED_VERSION`.
    Perform this check before the first write or generation call. Verification
    checks the files; the user's message supplies authorization. If a checked
    file differs, show the regenerated sketch and obtain approval of that revision.

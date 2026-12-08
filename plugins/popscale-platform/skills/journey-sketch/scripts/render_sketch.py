@@ -33,6 +33,9 @@ LABELS = {
         "criteria": "Assessment criteria", "question": "Question", "answer": "Answer",
         "front": "Front", "back": "Back", "name": "Criterion",
         "description": "Description", "max_points": "Max points", "total": "Total",
+        "participant_preview": "Participant preview", "starting_line": "Customer’s opening line",
+        "test_dialogues": "Proposed test dialogues", "customer": "Customer",
+        "expected_outcome": "Expected customer reaction", "assessment": "What to assess",
     },
     "sv": {
         "review_label": "Granskningsutkast · version", "audience_label": "Målgrupp",
@@ -44,6 +47,9 @@ LABELS = {
         "criteria": "Bedömningskriterier", "question": "Fråga", "answer": "Facit",
         "front": "Framsida", "back": "Baksida", "name": "Kriterium",
         "description": "Beskrivning", "max_points": "Maxpoäng", "total": "Totalt",
+        "participant_preview": "Deltagarvy", "starting_line": "Kundens öppningsreplik",
+        "test_dialogues": "Föreslagna provsamtal", "customer": "Kund",
+        "expected_outcome": "Förväntad kundreaktion", "assessment": "Vad som bedöms",
     },
 }
 
@@ -83,7 +89,7 @@ def validate(plan):
     items = {}
     for item in entries(plan["items"]):
         object_fields(item, ("id", "format", "title", "minutes", "goal", "fields"),
-                      ("sources", *TABLES))
+                      ("sources", "starting_line", "test_dialogues", *TABLES))
         item_id = item["id"]
         text(item_id)
         if item_id in items:
@@ -101,6 +107,19 @@ def validate(plan):
                 raise ValueError("Field audience must be learner or author")
         for source in entries(item.get("sources", []), True):
             text(source)
+        if {"starting_line", "test_dialogues"} & item.keys() and item["format"] != "roleplay":
+            raise ValueError("Opening lines and test dialogues belong to Roleplay")
+        if "starting_line" in item:
+            text(item["starting_line"])
+        for dialogue in entries(item.get("test_dialogues", []), True):
+            object_fields(dialogue, ("title", "turns", "expected_outcome", "assessment"))
+            for key in ("title", "expected_outcome", "assessment"):
+                text(dialogue[key])
+            for turn in entries(dialogue["turns"]):
+                object_fields(turn, ("speaker", "text"))
+                if turn["speaker"] not in ("customer", "learner"):
+                    raise ValueError("Dialogue speakers must be customer or learner")
+                text(turn["text"])
         for key, (kind, columns) in TABLES.items():
             if key not in item:
                 continue
@@ -166,30 +185,61 @@ def table_html(key, rows, labels):
             f"<thead><tr>{headings}</tr></thead><tbody>{''.join(body)}</tbody>{footer}</table></div></div>")
 
 
-def item_html(item, shared, labels):
+def dialogues_html(dialogues, labels):
+    examples = []
+    for dialogue in dialogues:
+        turns = "".join(
+            f'<dt>{labels[turn["speaker"]]}</dt><dd>{text(turn["text"])}</dd>'
+            for turn in dialogue["turns"]
+        )
+        examples.append(
+            f'<details class="dialogue"><summary>{text(dialogue["title"])}</summary>'
+            f'<div class="body"><dl class="transcript">{turns}</dl>'
+            f'<p><strong>{labels["expected_outcome"]}</strong> {text(dialogue["expected_outcome"])}</p>'
+            f'<p><strong>{labels["assessment"]}</strong> {text(dialogue["assessment"])}</p></div></details>'
+        )
+    return f'<section class="field"><h4>{labels["test_dialogues"]}</h4>{"".join(examples)}</section>'
+
+
+def item_html(item, shared, labels, *, participant=False):
     badge = f' · {labels["shared"]}' if item["id"] in shared else ""
     fields = "".join(
         f'<div class="field"><h4>{text(field["label"])} <span>· {labels[field["audience"]]}</span></h4>'
         f'<p>{text(field["text"])}</p></div>' for field in item["fields"]
+        if not participant or field["audience"] == "learner"
     )
-    tables = "".join(table_html(key, item[key], labels) for key in TABLES if key in item)
-    sources = f'<h4>{labels["sources"]}</h4>{list_html(item["sources"])}' if item.get("sources") else ""
+    if "starting_line" in item:
+        fields += (f'<div class="field"><h4>{labels["starting_line"]}</h4>'
+                   f'<p>{text(item["starting_line"])}</p></div>')
+    if not participant:
+        tables = "".join(table_html(key, item[key], labels) for key in TABLES if key in item)
+        sources = f'<h4>{labels["sources"]}</h4>{list_html(item["sources"])}' if item.get("sources") else ""
+        trials = dialogues_html(item["test_dialogues"], labels) if item.get("test_dialogues") else ""
+        fields = f'<p>{text(item["goal"])}</p>{fields}{tables}{sources}{trials}'
+    heading = (f'<span class="format">{FORMATS[item["format"]]}{badge}</span>'
+               f'{text(item["title"])} <span class="time">· {item["minutes"]} min</span>')
+    if not fields:
+        return f'<p class="exercise">{heading}</p>'
     return (
-        f'<details><summary><span class="format">{FORMATS[item["format"]]}{badge}</span>'
-        f'{text(item["title"])} <span class="time">· {item["minutes"]} min</span></summary>'
-        f'<div class="body"><p>{text(item["goal"])}</p>{fields}{tables}{sources}</div></details>'
+        f'<details><summary>{heading}</summary><div class="body">{fields}</div></details>'
     )
 
 
-def render(plan, template):
+def render(plan, template, *, participant=False):
     items, shared = validate(plan)
     labels = LABELS.get(plan["language"].lower().split("-")[0], LABELS["en"])
     snapshot = json.dumps(plan, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
     revision = hashlib.sha256((template + "\0" + snapshot).encode("utf-8")).hexdigest()
-    overview = f'<section class="overview"><h2>{labels["goals"]}</h2>{list_html(plan["goals"])}'
-    if plan.get("open_questions"):
-        overview += f'<h2>{labels["open_questions"]}</h2>{list_html(plan["open_questions"])}'
-    overview += "</section>"
+    overview = metadata = ""
+    revision_label = labels["participant_preview"]
+    if not participant:
+        revision_label = f'{labels["review_label"]} <code>{revision}</code>'
+        metadata = (f'<p><strong>{labels["audience_label"]}</strong> {text(plan["audience"])}</p>'
+                    f'<p><strong>{labels["method_label"]}</strong> {text(plan["method_version"])}</p>')
+        overview = f'<section class="overview"><h2>{labels["goals"]}</h2>{list_html(plan["goals"])}'
+        if plan.get("open_questions"):
+            overview += f'<h2>{labels["open_questions"]}</h2>{list_html(plan["open_questions"])}'
+        overview += "</section>"
     controls = ""
     if len(plan["tracks"]) > 1:
         options = "".join(f'<option value="{i}">{text(track["title"])}</option>'
@@ -205,21 +255,20 @@ def render(plan, template):
             section_items = [items[item_id] for item_id in section["item_ids"]]
             minutes = sum(item["minutes"] for item in section_items)
             total += minutes
-            body = "".join(item_html(item, shared, labels) for item in section_items)
+            body = "".join(item_html(item, shared, labels, participant=participant) for item in section_items)
             sections.append(f'<section class="section"><h3>{text(section["title"])} '
                             f'<span class="time">{minutes} min</span></h3>{body}</section>')
         tracks.append(f'<section class="track" data-track="{index}"><h2>{text(track["title"])} '
                       f'<span class="time">{total} min</span></h2>{"".join(sections)}</section>')
     optional = ""
     if plan.get("optional_item_ids"):
-        body = "".join(item_html(items[item_id], shared, labels) for item_id in plan["optional_item_ids"])
+        body = "".join(item_html(items[item_id], shared, labels, participant=participant)
+                       for item_id in plan["optional_item_ids"])
         optional = f'<section class="optional"><h2>{labels["optional"]}</h2>{body}</section>'
 
     html = Template(template).substitute(
-        language=text(plan["language"]), title=text(plan["title"]), audience=text(plan["audience"]),
-        method=text(plan["method_version"]), revision=revision, overview=overview, controls=controls,
-        tracks="".join(tracks), optional=optional, review_label=labels["review_label"],
-        audience_label=labels["audience_label"], method_label=labels["method_label"],
+        language=text(plan["language"]), title=text(plan["title"]), revision_label=revision_label,
+        metadata=metadata, overview=overview, controls=controls, tracks="".join(tracks), optional=optional,
     )
     return revision, html
 
@@ -227,7 +276,7 @@ def render(plan, template):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("render", "verify"):
+    for name in ("render", "render-participant", "verify"):
         command = commands.add_parser(name)
         command.add_argument("plan", type=Path)
         command.add_argument("preview", type=Path)
@@ -238,15 +287,18 @@ def main():
         if args.plan.resolve() == args.preview.resolve():
             raise ValueError("Choose different paths for the plan and the preview")
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
-        revision, html = render(plan, TEMPLATE.read_text(encoding="utf-8"))
+        participant = args.command == "render-participant"
+        revision, html = render(plan, TEMPLATE.read_text(encoding="utf-8"), participant=participant)
         output = html.encode("utf-8")
-        if args.command == "render":
+        if args.command == "verify":
+            if args.approved_version != revision or args.preview.read_bytes() != output:
+                raise ValueError("The plan or reviewer preview differs from the approved version")
+        else:
             args.preview.write_bytes(output)
-        elif args.approved_version != revision or args.preview.read_bytes() != output:
-            raise ValueError("The plan or preview differs from the approved version")
     except (OSError, ValueError) as error:
         parser.exit(1, f"{error}\n")
-    print(revision)
+    if not participant:
+        print(revision)
 
 
 if __name__ == "__main__":

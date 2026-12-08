@@ -27,7 +27,8 @@
     .time { font-size: .85rem; flex-shrink: 0; font-weight: 650; color: #55347f; }
     details { background: white; border: 1px solid #dfd5e9; border-radius: .7rem; margin-top: .55rem; }
     summary { cursor: pointer; padding: .7rem .85rem; font-weight: 650; }
-    summary .format { color: #55347f; font-size: .85rem; margin-inline: .35rem .5rem; }
+    .format { color: #55347f; font-size: .85rem; margin-inline: .35rem .5rem; }
+    .exercise { background: white; border: 1px solid #dfd5e9; border-radius: .7rem; margin-top: .55rem; padding: .7rem .85rem; }
     .body { border-top: 1px solid #dfd5e9; padding: .75rem .85rem; }
     .field { margin-top: .8rem; }
     .field p { white-space: pre-wrap; }
@@ -37,6 +38,9 @@
     th, td { border-bottom: 1px solid #dfd5e9; padding: .5rem; text-align: start; vertical-align: top; }
     th { background: #f7f3fa; }
     .points { white-space: nowrap; text-align: end; }
+    .transcript { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: .4rem .8rem; }
+    .transcript dt { font-weight: 650; color: #55347f; overflow-wrap: anywhere; }
+    .transcript dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     :focus-visible { outline: 3px solid #7245aa; outline-offset: 3px; }
     @media print {
       .controls { display: none; }
@@ -48,10 +52,9 @@
 </head>
 <body>
   <header>
-    <p class="revision">$review_label <code>$revision</code></p>
+    <p class="revision">$revision_label</p>
     <h1>$title</h1>
-    <p><strong>$audience_label</strong> $audience</p>
-    <p><strong>$method_label</strong> $method</p>
+    $metadata
   </header>
   <main>
     $overview

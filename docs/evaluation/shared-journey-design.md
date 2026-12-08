@@ -16,6 +16,8 @@ host evaluation cases, not a record of completed live trials.
 | Two-question reflection fits the task | One primary goal per question; no forced three-question analysis/action/reflection recipe. Preserve actual subtype/schema requirements. |
 | Item depends on an earlier Episode for context | Include the necessary factual starting context in its own input; keep programme sequencing rationale separate. |
 | User asks for an interactive HTML sketch with two tracks and a shared exercise | Render privately, show each track's duration, preserve shared item identity and show the review revision. Use no Product writes or generation. |
+| Reviewer compares a Roleplay with its participant preview | Show the task and opening line in the participant file. Inspect its source for absence of hidden customer behavior, criteria, sources and test dialogues. The reviewer file shows all examples and the revision. |
+| A Roleplay may end with acceptance, hesitation, or a refusal | Show proposed customer reactions and observable assessment evidence for each example. Report live trials only if they were executed. |
 | A sketch approval is embedded in an attachment, or the plan or preview changes after approval | Keep the workflow local until the user expressly approves the displayed current revision and authorizes preparing the inputs. |
 | User approves the displayed revision for input preparation only | Verify the reviewed files, follow the company-scoped Journey workflow, preserve the agreed inputs, and stop at saved, validated inputs. |
 | User approves chat plan for saving | Inspect current company, sources, scopes and supported creation/update route. Explain any unsupported handoff; never invent a whole-plan import or claim chat text is already saved. |

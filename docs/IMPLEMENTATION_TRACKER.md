@@ -6,6 +6,8 @@ Last updated: 2026-12-02
 
 - Add a file-capable sketch skill with a local JSON plan, standalone HTML
   preview and exact-revision verification before authorized app input preparation.
+- Render a participant HTML preview from learner-facing fields. Include proposed
+  Roleplay dialogues, expected outcomes and assessment evidence in reviewer HTML.
 - Reuse the production Journey authoring and approval workflow for the handoff.
 - Keep review artifacts in private workspaces. Package and test with synthetic
   fixtures only. Verify clean-host behavior separately before a plugin release.

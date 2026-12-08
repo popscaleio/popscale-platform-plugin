@@ -18,10 +18,11 @@ An item has a unique `id`, a `format` (`episode`, `flashcard_deck`,
 `coaching_session`, `roleplay` or `challenge`), a `title`, a positive whole
 number of `minutes`, a `goal`, and `fields`. Each field has a `label`,
 multiline plain-text `text`, and `audience` (`learner` or `author`). Show
-the intended learner task in a learner field. The reviewer's copy exposes both
-audiences; participant text belongs in the learner fields when building in app.
-The whole HTML file is for authorized reviewers and contains internal material,
-including content inside collapsed sections.
+the intended learner task in a learner field. The reviewer HTML exposes both
+audiences, including content inside collapsed sections. The separately rendered
+participant HTML shows the Journey structure, learner fields and any explicit
+Roleplay opening line. Review the intended audience of authored titles and
+learner fields before sharing a participant preview.
 
 An item can also have the following optional properties. Keep every detail the
 user needs to approve in the visible sketch before handing it off.
@@ -32,12 +33,20 @@ user needs to approve in the visible sketch before handing it off.
   Evaluation input and any reviewed delivery settings.
 - `cards` for Flashcards: records with `front` and `back`.
 - `criteria` for Roleplay: records with `name`, `description` and positive
-  integer `max_points`. Use fields for role and customer profile, starting
-  line, decision rules and which customer each encounter uses.
+  integer `max_points`. Use author fields for the hidden customer profile,
+  decision rules and which customer each encounter uses.
+- `starting_line` for Roleplay: the customer's exact first spoken turn.
+  The participant preview shows it separately from the learner task.
+- `test_dialogues` for Roleplay: examples with `title`, `turns`,
+  `expected_outcome` and `assessment`. Each turn has `speaker` (`customer` or
+  `learner`) and `text`. The expected outcome describes the customer reaction.
+  The assessment describes the observable behavior that merits credit or
+  feedback. The reviewer view uses these local examples for review and pilot
+  planning.
 
 Use the same item ID in multiple tracks when they intentionally share the same
 content and customer. Use different IDs for encounters that select different
 customers; record the shared scenario in an author field per encounter. Each
 item must be placed in a track or in independent practice. A track's displayed
 duration sums its items. Revision verification includes every field and the
-HTML template; editing the preview itself breaks verification.
+HTML template, and checks the reviewer preview as rendered.

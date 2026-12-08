@@ -35,9 +35,23 @@ def plan_fixture():
     deck = item("deck", "flashcard_deck", 2)
     deck["cards"] = [{"front": "Who can borrow books?", "back": "Library card holders."}]
     roleplay = item("call", "roleplay", 5)
+    roleplay["starting_line"] = "Could you help me arrange a visit?"
+    roleplay["sources"] = ["Fictional facilitator notes"]
+    roleplay["fields"].append({
+        "label": "Decision rule", "text": "The visitor prefers a quiet hour.", "audience": "author",
+    })
     roleplay["criteria"] = [
         {"name": "Opening", "description": "Asks when the visitor can come.", "max_points": 2},
     ]
+    roleplay["test_dialogues"] = [{
+        "title": "The visitor accepts after a useful suggestion",
+        "turns": [
+            {"speaker": "customer", "text": "Is the library quiet midweek?"},
+            {"speaker": "learner", "text": "Would Tuesday at ten work for you?"},
+        ],
+        "expected_outcome": "The visitor accepts Tuesday.",
+        "assessment": "Credit a concrete time that matches the visitor's need.",
+    }]
     return {
         "schema_version": 1, "title": "Library welcome", "language": "sv-SE",
         "audience": "Reception team", "method_version": "journey-design/1.0",
@@ -53,7 +67,7 @@ def plan_fixture():
                 {"title": "Practice", "item_ids": ["call"]},
             ]},
         ],
-        "optional_item_ids": ["extra"],
+        "optional_item_ids": ["extra"], "open_questions": ["Confirm pilot date."],
     }
 
 
@@ -84,6 +98,41 @@ class JourneySketchTests(unittest.TestCase):
         self.assertIn("default-src 'none'", html)
         self.assertNotIn("<img", html)
 
+    def test_participant_document_excludes_internal_content_from_source(self):
+        revision, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        for value in ("Deltagarvy", "Task", "Ask when the visitor can come.",
+                      "Could you help me arrange a visit?"):
+            self.assertIn(value, participant)
+        hidden_values = [
+            revision, "Show one suitable service.", "Confirm pilot date.", "Fictional facilitator notes",
+            "The example visit is on Monday.", "The visitor prefers a quiet hour.",
+            "At ten.", "Library card holders.", "Asks when the visitor can come.",
+            "The visitor accepts after a useful suggestion", "Is the library quiet midweek?",
+            "Would Tuesday at ten work for you?", "The visitor accepts Tuesday.",
+            "Credit a concrete time that matches",
+        ]
+        for value in hidden_values:
+            with self.subTest(value=value):
+                self.assertNotIn(value, participant)
+                self.assertIn(value, review)
+
+    def test_test_dialogues_affect_revision_and_validate_roles(self):
+        revision, review = sketch.render(self.plan, self.template)
+        self.assertIn("Föreslagna provsamtal", review)
+        self.assertIn("Förväntad kundreaktion", review)
+        self.assertIn("Vad som bedöms", review)
+        roleplay = self.plan["items"][3]
+        dialogue = roleplay["test_dialogues"][0]
+        dialogue["expected_outcome"] = "The visitor wants to think."
+        self.assertNotEqual(revision, sketch.render(self.plan, self.template)[0])
+        dialogue["turns"][0]["speaker"] = "observer"
+        with self.assertRaisesRegex(ValueError, "Dialogue speakers"):
+            sketch.render(self.plan, self.template)
+        self.plan["items"][0]["starting_line"] = "A stray line."
+        with self.assertRaisesRegex(ValueError, "belong to Roleplay"):
+            sketch.render(self.plan, self.template)
+
     def test_rejects_duplicate_and_unplaced_items(self):
         self.plan["tracks"][0]["sections"][1]["item_ids"] += ["intro"]
         with self.assertRaisesRegex(ValueError, "distinct"):
@@ -108,8 +157,8 @@ class JourneySketchTests(unittest.TestCase):
             preview = Path(tmp) / "preview.html"
             plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
 
-            def command(action, *params):
-                return subprocess.run([sys.executable, str(SCRIPT), action, str(plan_path), str(preview), *params],
+            def command(action, *params, target=preview):
+                return subprocess.run([sys.executable, str(SCRIPT), action, str(plan_path), str(target), *params],
                                       capture_output=True, text=True, check=False)
 
             result = command("render")
@@ -117,6 +166,9 @@ class JourneySketchTests(unittest.TestCase):
             revision = result.stdout.strip()
             self.assertEqual(command("verify", revision).returncode, 0)
             self.assertNotEqual(command("verify", "approved").returncode, 0)
+            participant = Path(tmp) / "participant.html"
+            self.assertEqual(command("render-participant", target=participant).returncode, 0)
+            self.assertNotEqual(command("verify", revision, target=participant).returncode, 0)
             preview.write_bytes(preview.read_bytes() + b"\n")
             self.assertNotEqual(command("verify", revision).returncode, 0)
 
