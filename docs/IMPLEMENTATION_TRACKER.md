@@ -1,6 +1,14 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
+
+## Shared Episode replacement
+
+- Route existing Journey Episode replacement to company content administration.
+- Guide candidate selection, one human review of selected Journeys, per-Journey
+  receipts and separate original Episode lifecycle actions.
+- Discover availability from the connected Product MCP. Public distribution
+  remains tied to a separate plugin release.
 
 ## Journey sketch release — 1.6.13
 

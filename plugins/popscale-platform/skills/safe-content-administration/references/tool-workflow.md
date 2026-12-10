@@ -1,9 +1,7 @@
 # Content Administration Tool Workflow
 
-Discover the live catalog with `capabilities`. Tool availability, returned
-schemas, and authorization remain authoritative over this reference.
-The plugin's generation-only exclusions are stricter than technical editability;
-an editable field or override flag does not authorize bypassing them.
+Discover live schemas with `capabilities`. Apply generation-only exclusions
+even to technically editable fields.
 
 ## Identity and discovery
 
@@ -21,13 +19,10 @@ an editable field or override flag does not authorize bypassing them.
 | `list_content_history` | Page bounded MCP/admin change summaries | `content:read` |
 | `get_content_freshness` | Inspect generated artifact freshness and regeneration hints | `content:read` |
 
-Search results are summaries. Read detail before a mutation and preserve
-`has_more`, offsets, cursors, truncation, and unavailable-history indicators.
-`get_content_usage` is bounded but not pageable or filterable. When the default
-result is truncated, retry once with `limit` equal to the larger returned
-Journey/department count, capped at the server maximum of 100. Preserve totals
-and truncation flags; if the retry is still truncated, stop when exact details
-are required. Do not invent offset, cursor, or filter arguments.
+Read detail before mutation and preserve pagination and history availability.
+`get_content_usage` has no filters or pagination. Retry truncation once using
+the larger count as `limit`, capped at 100. Preserve totals and flags; if the retry is still truncated,
+stop when exact details are required.
 
 ## Focused authoring
 
@@ -67,6 +62,23 @@ Exclude all generation-only outputs in [content-format-map.md](content-format-ma
 from manual payloads, including creation. Use the local `--check-manual-write`
 guard described in [generation-verification.md](generation-verification.md) when
 available before `content_update`; a failed guard prevents the call.
+
+## Episode replacement
+
+Discover live tools. Read `episode_dependencies` and `episode_audio_candidates`.
+Show language, duration, script revision and protected listening links, then use
+the user's exact candidate. Explain stale reasons. Use `episode_select_audio`
+for standalone selection or separately authorized overwrites.
+
+Prepare `journey_replace_episode_bulk` for the intended Journeys and offer
+`review_url`. The user chooses rows and approves and applies together in Popscale.
+Read `product_action_get` for committed rows and `episode_dependencies` for
+remaining links. Refresh superseded proposals. With no bulk review available,
+ask before making separate Journey edits.
+
+Use `episode_archive` only when requested and dependencies permit it.
+`episode_delete` requires separate permanent deletion intent,
+`confirm_permanent_delete: true`, and its own human review.
 
 ## Dependency changes and generation-only outputs
 
