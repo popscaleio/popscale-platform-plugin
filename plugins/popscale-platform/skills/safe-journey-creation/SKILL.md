@@ -15,6 +15,9 @@ the workflow below; confirmation booleans alone do not approve effects.
 Use current app-visible names for exercises, Journeys and Studies in user-facing
 answers, lists and confirmations. Apply the shared [content naming rules](../route-popscale-requests/references/content-names.md)
 for Journey context, duplicate names and internal identifiers.
+For replacement of a shared Episode in existing Journeys, follow
+[Episode replacement](../safe-content-administration/references/tool-workflow.md#episode-replacement).
+
 
 ## Required Workflow
 

@@ -2,6 +2,12 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
+## Unreleased
+
+- Select an exact Next Generation audio proposal, review and apply a shared
+  Episode replacement across selected Journeys, and verify remaining original
+  dependencies before a separate archive or permanent deletion review.
+
 ## [1.6.13] - 2026-12-08
 
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned

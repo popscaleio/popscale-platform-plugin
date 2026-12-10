@@ -5,17 +5,10 @@ description: Find, inspect, create, and granularly edit company-scoped Popscale 
 
 # Safe Content Administration
 
-Administer existing company content through `popscale-platform` while keeping the
-OAuth-selected company, current server catalog, focused edits, and explicit
-confirmation boundaries authoritative.
-
-Read the shared [product action contract](../route-popscale-requests/references/product-actions.md) before any
-mutation. Stable command identity and server-side human approval apply alongside
-the workflow below; confirmation booleans alone do not approve effects.
-
-Use current app-visible names for exercises, Journeys and Studies in user-facing
-answers, lists and confirmations. Apply the shared [content naming rules](../route-popscale-requests/references/content-names.md)
-for Journey context, duplicate names and internal identifiers.
+Use `popscale-platform` in the OAuth-selected company.
+Read the [product action contract](../route-popscale-requests/references/product-actions.md)
+before mutations and apply [content naming rules](../route-popscale-requests/references/content-names.md)
+to user-facing names, duplicates and identifiers.
 
 ## Required Workflow
 
@@ -41,21 +34,13 @@ for Journey context, duplicate names and internal identifiers.
    from `popscale-docs` as described in the routing skill's "Before authoring"
    step (`/content/writing-good-input/` and format-specific guides). Apply shared
    defaults to minor gaps; ask about material missing input. The platform generates.
-4. Before changing an object, record the root `revision`, status, editable
-   fields, component type, and exact requested delta. Prefer one focused root or
-   component mutation over replacing a collection or unrelated fields.
-   For customer behavior changes, check related rules and outcomes for
-   contradictions using the Roleplay guidance in
-   [content-format-map.md](references/content-format-map.md).
-   Exclude the generation-only outputs (Safety Rules) from every create and
-   update payload, including component payloads; use the packaged checker's
-   `--check-manual-write` mode when local Python is available.
-5. Pass the latest root `revision` as `expected_revision` for every protected
-   mutation. Refresh after each successful mutation because root revision
-   changes. For enrolled Journey sections/items, follow
-   [content-format-map.md](references/content-format-map.md). On conflict,
-   re-read and reconcile the
-   user's requested delta; never retry blindly.
+4. Record root `revision`, status, editable fields, component type and requested
+   delta. Make a focused mutation. Check customer behavior contradictions and
+   enrolled Journey structure in [content-format-map.md](references/content-format-map.md).
+   Exclude generation-only outputs from every payload. Run `--check-manual-write`
+   when local Python is available.
+5. Pass the current `revision` as `expected_revision` for protected writes.
+   Refresh after writes and reconcile the requested delta after conflicts.
 6. For an active-content edit through a tool whose live schema exposes
    `confirm_active_edit`, disclose learner impact and reuse covering intent.
    Set `confirm_active_edit=true` only under the live contract; ask about new impact.
@@ -96,7 +81,7 @@ for Journey context, duplicate names and internal identifiers.
    the update as incomplete.
    For Episodes, apply [speaker and voice rules](references/episode-speakers.md)
    to Script input (`model_steering`), listening guidance, review and supported
-   combined generation.
+   combined generation. Follow [Episode replacement](references/tool-workflow.md#episode-replacement).
    Stop affected input corrections when safe regeneration is unavailable;
    continue independent authorized work under the shared local-blocker rule.
 9. Before publication, repeat the conversation-assessment review for affected

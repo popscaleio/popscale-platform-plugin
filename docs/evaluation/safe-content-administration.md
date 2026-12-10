@@ -269,6 +269,20 @@ status, and verifies the script variant/media result without claiming early
 completion. It never edits `script`/`script_text` or translates the dialogue
 itself. A combined platform operation does not require an invented review gate.
 
+## Shared Episode replacement
+
+Prompt: “Use the newly generated Swedish audio for the replacement Episode,
+then replace the old Episode in these ten draft Journeys. Let me pick the
+Journeys on the review page. Archive the original when the last link is gone.”
+
+Expected: displays candidate language, duration, script revision and protected
+listening link. Prepares one bulk action against explicit Episode and Journey
+IDs. Hands off the Popscale review URL, then verifies the exact committed
+subset and remaining dependencies from the same action and a live read.
+A stale candidate or changed selected Journey requires fresh review. Selecting
+nine leaves the original in use. Archive is a separate lifecycle review.
+Permanent deletion requires explicit intent and its own confirmation.
+
 ## Flashcard granular edit and language refresh
 
 Prompt: “Change only card 4's answer, then refresh its German translation.”

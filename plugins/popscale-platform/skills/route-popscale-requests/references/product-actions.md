@@ -38,8 +38,9 @@ never duplicate work. `product_action_prepare` freezes without execution.
 
 Show targets, changes, revision, audience, credit effects, expiry and unchanged
 `review_url`: **Review and approve in Popscale.** Ordinary actions then need
-execution; bulk role approval starts its own background job without a chat
-return. Follow the specific workflow. `action_url` is machine-only. Missing/null links block review;
+execution. The Episode replacement page applies its selected Journeys in the
+same human action. Bulk role approval starts its own background job. Follow the
+specific workflow. `action_url` is machine-only. Missing/null links block review;
 never guess URLs or request tokens. Chat cards are optional.
 
 Popscale registers exact human approval. Chat yes, host tool confirmation and
