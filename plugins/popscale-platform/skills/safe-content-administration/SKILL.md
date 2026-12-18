@@ -31,9 +31,9 @@ for Journey context, duplicate names and internal identifiers.
    `list_content_components` and then `get_content_component` for the specific
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
-   For Coaching input authoring or review, apply
-   [question and start review](references/coaching-question-design.md) before
-   creating, including manual drafts, and after reading back the saved draft.
+   For Coaching drafts, MCP completion and review, apply
+   [question and start review](references/coaching-question-design.md)
+   before creating or copying and on each saved variant.
    Apply [conversation assessment](references/conversation-assessment.md) to
    proposed and saved Roleplay/Coaching, with readback per Roleplay profile.
    Before authoring new or rewritten input, fetch the matching writing guide
@@ -98,8 +98,9 @@ for Journey context, duplicate names and internal identifiers.
    combined generation.
    Stop affected input corrections when safe regeneration is unavailable;
    continue independent authorized work under the shared local-blocker rule.
-9. Before publication, repeat the conversation-assessment review for affected
-   Roleplay/Coaching. Unresolved participant-text or assessment findings block handoff.
+9. Before publication, repeat the Coaching greeting and Roleplay/Coaching
+   conversation reviews. Unresolved participant-text, greeting or assessment
+   findings block handoff.
    Review the root against the public checklists: fetch
    `/journeys/review-before-activation/` and `/content/language-in-exercises/`
    from `popscale-docs` (see the routing skill's "Before authoring" step) and

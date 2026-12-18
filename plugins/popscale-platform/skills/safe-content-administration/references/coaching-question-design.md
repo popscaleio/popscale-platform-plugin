@@ -7,9 +7,8 @@ Apply [conversation assessment](conversation-assessment.md) in both flows.
 Before saving or handing off, show **Vem börjar?** and preview the exact coach
 line or participant's first action. Flag unclear order (**Oklar startordning**)
 and contradictions. For coach-first with blank or placeholder text (e.g. `–`),
-report **Coachens öppningsreplik saknas**. Propose a short greeting in the
-exercise language for review. Explicit participant-first requires a
-learner-facing action and an empty coach line.
+report **Coachens öppningsreplik saknas**. Explicit participant-first requires
+a learner-facing action and an empty coach line.
 
 Carry exact `coach_first_line` text through the payload, using a supported
 blank value for participant-first. Save the action in a supported learner-facing
@@ -25,6 +24,48 @@ Flag missing evidence and drift. Use `journey_structure_get` for saved links.
 Check each unique Coaching root against its reviewed items. Report every
 deviation by exercise and linked track/region. A participant trial verifies
 actual first speaker and heard words.
+
+## Coach first line
+
+Check coach-first sessions during drafting, MCP completion and review.
+Exclude participant-first sessions and Roleplay customer openings.
+
+- Use one greeting in the exercise language, at most 60 characters.
+  For missing or blank new input, propose “Hej och välkommen!” in Swedish
+  or a natural local equivalent. Supply it where the live schema permits.
+  Preserve valid wording verbatim, including “Hej, kul att du är här!”
+- Count the full line and read for meaning even below 60. Reject topics
+  (“Hej! Nu tränar vi på att boka möten.”), purpose, setup, round counts,
+  instructions, questions and answers. Keep purpose and situation in
+  Coaching context (`coaching_context`), questions in Question
+  (`reference_facts[].question`) and answers in their answer fields.
+  Never truncate.
+- Resolve shared template defects before copying. Check normalized inputs.
+  Read fresh `content_detail` per exercise and language variant
+  after creation, edits or regeneration and before activation.
+  Recheck meaning, length and exact wording.
+  Report missing, blank, overlong or invalid lines by exercise name and
+  language. Give the specific reason, actual length if over 60, and a complete
+  short greeting in that language. Preserve valid saved greetings and flag
+  any discrepancy with the reviewed wording.
+  Flag unreadable values as unverified. Keep affected handoff and activation
+  pending until resolved.
+
+Review alone authorizes no writes. For authorized greeting corrections,
+snapshot inputs, follow [revision and active-edit rules](tool-workflow.md)
+and update only `coach_first_line`. Regenerate both instructions as required below.
+After saving and again after regeneration, verify every other input, including
+`description_public` and `education_text`, remains unchanged. Report drift as incomplete.
+In an authorized test company trial, listen through the first question for
+one greeting and no repeated introduction. Report untested audio separately.
+
+Compare directly or use the packaged `python3 scripts/check_coaching_openings.py`
+from safe-content-administration. Pass a private JSON list via stdin in review
+order. Each coach-first variant needs
+`reviewed` (semantically approved greeting), `saved` (fresh input fields,
+null for incomplete reads) and, for corrections, `before` (all original inputs).
+Exclude revision metadata and generated instructions. Map one-based findings
+back to names. Empty results verify supplied lengths and equality only.
 
 ## Participant task
 

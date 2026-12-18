@@ -49,7 +49,8 @@ user needs to approve in the visible sketch before handing it off.
   Evaluation input and any reviewed delivery settings.
 - `coaching_start` for Coaching: an object with `first_speaker` set to
   `coach` or `participant`. For `coach`, supply the exact spoken
-  `coach_first_line`. For `participant`, leave the line blank (omitted, empty
+  `coach_first_line`. Apply [Coach first line](../../safe-content-administration/references/coaching-question-design.md#coach-first-line)
+  before copying a template. For `participant`, leave the line blank (omitted, empty
   string or null) and give a concrete first action in `participant_instruction`.
   The reviewer sees who starts. The participant preview shows the selected
   opening line or instruction. Missing, placeholder-only or contradictory

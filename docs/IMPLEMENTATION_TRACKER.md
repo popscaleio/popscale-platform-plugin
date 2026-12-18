@@ -876,3 +876,14 @@ Directory gates are intentionally separate from the public GitHub V1 release.
 - [Test Company acceptance procedure](evaluation/participant-text-review.md)
   covers both paths, three fictional customer profiles and participant views.
   Live writes and pre-start checks require explicit confirmation in Test Company.
+
+## Coaching greetings — unreleased
+
+- Apply one greeting rule to standalone and Journey Plan creation, MCP
+  completion and activation review. Keep Roleplay customer openings separate.
+- Compare each saved variant with the reviewed greeting and verify that
+  corrections preserve all other inputs. Use the existing post-edit
+  generation evidence checks for both Coaching instructions.
+- [Synthetic host and listening cases](evaluation/coaching-first-line.md)
+  cover meaning, length, template reuse and active edits. Live corrections
+  and listening trials remain pending in an authorized test company.

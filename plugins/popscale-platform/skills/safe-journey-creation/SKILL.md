@@ -61,8 +61,8 @@ app inputs before any write or generation call.
    [conversation assessment](../safe-content-administration/references/conversation-assessment.md)
    to briefs, item inputs and saved children, including both participant texts.
    Apply [Coaching review](../safe-content-administration/references/coaching-question-design.md)
-   to briefs, normalized inputs and every saved Coaching draft. Verify question
-   order, scoring, `round_limit` and conversation start.
+   to briefs, templates before copying, normalized inputs and saved drafts.
+   Preserve type, question order, answers and scoring.
    Fetch `/journeys/plan/` and the shared `/journeys/design-guide/` through
    routing before writing planning fields or expanding item inputs. Apply
    shared defaults to minor cadence, level or style gaps; ask only about material
@@ -117,11 +117,13 @@ app inputs before any write or generation call.
    only verified errors.
    Use `render_journey_review` when available. Supplement missing Coaching start
    fields in text. Check saved purpose, learner task, language, sources and
-   validation. Check each
-   Episode's `next_generation_brief` outcome, duration, format, company bindings
-   and locales. Correct in-scope issues with `journey_plan_update_item_input`;
-   re-read and validate. Surface unresolved errors/selections or brief/question/
-   score decisions. These are inputs, not generated content.
+   validation. Before execution verify each Coaching start, `coach_first_line`
+   and numeric `round_limit`. Inspect linked roots directly without edits.
+   Check each Episode's `next_generation_brief` outcome, duration, format,
+   company bindings and locales. Correct authorized generated inputs with
+   `journey_plan_update_item_input`, then re-read and validate. Surface unresolved
+   errors/selections or brief/question/score decisions. Distinguish inputs from
+   generated content.
 8. Recap the scope and require explicit confirmation to execute the reviewed
    plan. Reuse a confirmation that covers this revision. Honor planning-only
    requests, checkpoints and platform approvals. Resolve material changes first.
@@ -138,7 +140,8 @@ app inputs before any write or generation call.
     to each requested/reused root. Use the checker or its evidence rules for
     child steps, visible output, freshness and redacted instruction metadata.
     Check source use and language, including English/acronyms in Swedish text.
-    Before handoff or publication, compare both saved participant texts with
+    Before handoff or publication, recheck every saved Coaching greeting and
+    compare both saved participant texts with
     the reviewed pair using conversation assessment, including every affected
     Roleplay profile. Use the approved sketch pair and resolve shared-root conflicts.
     Correct within scope and keep unresolved drift in draft. Report provenance,

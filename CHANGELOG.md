@@ -15,6 +15,10 @@ All notable changes to the Popscale Platform plugin are documented here.
 - Report the origin and review status of both Roleplay texts. Check saved
   wording against each customer profile, quote scope or disclosure findings,
   and verify assessment freshness and preservation of profiles and scoring.
+- When the coach starts, use one greeting of at most 60 characters in the
+  exercise language. Check shared templates before copying and compare
+  each saved Coaching variant with its reviewed greeting. Verify that focused
+  corrections preserve other inputs and regenerate both instructions.
 
 ## [1.6.13] - 2026-12-08
 
