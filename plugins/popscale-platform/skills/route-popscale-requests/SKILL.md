@@ -42,6 +42,7 @@ for Journey context, duplicate names and internal identifiers.
    A new standalone Episode uses that skill's generation-request workflow;
    `create_company_content` does not create Episode drafts. New Journey Episode
    items belong to `safe-journey-creation` and its per-item brief review.
+   For shared audio changes use [Episode replacement](../safe-content-administration/references/tool-workflow.md#episode-replacement).
    Use `company-usage-insights` for company-scoped
    period activity (company summary first), Journey participation, completion,
    mastery, content outcomes, and bounded

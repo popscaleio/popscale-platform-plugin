@@ -1,6 +1,18 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-11
+Last updated: 2026-12-18
+
+## Shared Episode replacement — 1.6.14
+
+- Route existing Journey Episode replacement to company content administration.
+- Guide candidate selection, one human review of selected Journeys, per-Journey
+  receipts and separate original Episode lifecycle actions.
+- Verify the authenticated production Product MCP exposes candidate and
+  dependency reads, audio selection, bulk replacement, archive and deletion.
+- Verify the flow in staging with one newly generated Swedish audio proposal
+  and one approval for ten synthetic Journey drafts. Check playback, placement
+  and completion rules, then archive the original after its last dependency is
+  removed.
 
 ## Coaching conversation start
 

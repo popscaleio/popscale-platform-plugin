@@ -5,7 +5,7 @@ from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = PLUGIN_ROOT.parents[1]
-EXPECTED_VERSION = "1.6.13"
+EXPECTED_VERSION = "1.6.14"
 EXPECTED_SERVERS = {
     "popscale-platform": {
         "type": "http",
@@ -60,6 +60,12 @@ EXPECTED_CONTENT_TOOLS = (
     "delete_content_component",
     "reorder_content_components",
     "set_content_departments",
+    "episode_audio_candidates",
+    "episode_dependencies",
+    "episode_select_audio",
+    "journey_replace_episode_bulk",
+    "episode_archive",
+    "episode_delete",
     "archive_company_content",
     "get_content_usage",
     "list_content_history",
@@ -434,6 +440,7 @@ class PluginPackageContractTests(unittest.TestCase):
             "Active Content Archive",
             "Truncated Dependency Usage",
             "Episode language and audio",
+            "Shared Episode replacement",
             "Existing Journey item",
             "Existing Journey with enrollment history",
             "Swedish Roleplay text regeneration",

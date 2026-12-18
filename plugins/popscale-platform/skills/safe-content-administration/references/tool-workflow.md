@@ -1,9 +1,7 @@
 # Content Administration Tool Workflow
 
-Discover the live catalog with `capabilities`. Tool availability, returned
-schemas, and authorization remain authoritative over this reference.
-The plugin's generation-only exclusions are stricter than technical editability;
-an editable field or override flag does not authorize bypassing them.
+Discover live schemas with `capabilities`. Apply generation-only exclusions
+even to technically editable fields.
 
 ## Identity and discovery
 
@@ -21,13 +19,10 @@ an editable field or override flag does not authorize bypassing them.
 | `list_content_history` | Page bounded MCP/admin change summaries | `content:read` |
 | `get_content_freshness` | Inspect generated artifact freshness and regeneration hints | `content:read` |
 
-Search results are summaries. Read detail before a mutation and preserve
-`has_more`, offsets, cursors, truncation, and unavailable-history indicators.
-`get_content_usage` is bounded but not pageable or filterable. When the default
-result is truncated, retry once with `limit` equal to the larger returned
-Journey/department count, capped at the server maximum of 100. Preserve totals
-and truncation flags; if the retry is still truncated, stop when exact details
-are required. Do not invent offset, cursor, or filter arguments.
+Read detail before mutation and preserve pagination and history availability.
+`get_content_usage` has no filters or pagination. Retry truncation once using
+the larger count as `limit`, capped at 100. Preserve totals and flags; if the retry is still truncated,
+stop when exact details are required.
 
 ## Focused authoring
 
@@ -43,10 +38,10 @@ are required. Do not invent offset, cursor, or filter arguments.
 | `set_content_departments` | Replace the complete company department assignment set | `content:read`, `content:write` |
 | `archive_company_content` | Move supported content to its non-destructive inactive/archive state | `content:read`, `content:write` |
 
-Every protected mutation uses the latest root `revision` as
-`expected_revision`. Refresh root detail after success. Active-content edits
+Use the latest root `revision` where the schema exposes `expected_revision`.
+Refresh root detail after success. Active-content edits
 require `confirm_active_edit=true` only on tools whose live schema exposes that
-field, when the exact active edit is authorized. Deletion requires
+field, when the exact active edit is authorized. Component deletion requires
 `confirm_delete=true`. `archive_company_content` does not accept
 `confirm_active_edit`; it requires `confirm_archive=true` and may require
 `confirm_learner_impact=true` with authorized learner impact and any required
@@ -67,6 +62,29 @@ Exclude all generation-only outputs in [content-format-map.md](content-format-ma
 from manual payloads, including creation. Use the local `--check-manual-write`
 guard described in [generation-verification.md](generation-verification.md) when
 available before `content_update`; a failed guard prevents the call.
+
+## Episode replacement
+
+Read `episode_dependencies` for both Episodes before changing audio. Show any
+impact on other Journeys. Read `episode_audio_candidates`.
+Show language, duration, script revision and protected listening links, then use
+the user's exact candidate. Explain stale reasons. Use `episode_select_audio`
+for standalone selection or separately authorized overwrites.
+
+Read `journey_structure_get` for each proposed Journey. Use
+`journey_replace_episode_bulk` only when every current placement of the original
+in each proposed Journey is in scope. For fewer placements, offer a supported
+targeted edit. Review up to 50 Journeys per action. Agree on a smaller selection
+or separate reviews for larger requests. Offer `review_url` to choose Journeys
+and apply the selection with one approval in Popscale.
+Read `product_action_get` for committed rows and `episode_dependencies` for
+remaining links. Refresh superseded proposals. With no bulk review available,
+ask before making separate Journey edits.
+
+Check `episode_dependencies` before lifecycle actions. `episode_archive` takes
+`episode_id` and `command_id`. `episode_delete` also requires explicit permanent
+deletion intent and `confirm_permanent_delete: true`. Each uses its own review
+and server-owned revision. Execute the approved action and verify its receipt.
 
 ## Dependency changes and generation-only outputs
 
