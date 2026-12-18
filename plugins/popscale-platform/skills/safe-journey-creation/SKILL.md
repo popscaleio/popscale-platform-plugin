@@ -64,11 +64,9 @@ app inputs before any write or generation call.
    [conversation assessment](../safe-content-administration/references/conversation-assessment.md)
    to briefs, item inputs and saved children before activation, including
    participant information.
-   For Coaching items, apply shared
-   [question design](../safe-content-administration/references/coaching-question-design.md)
-   to the generation brief and review generated item inputs before execution.
-   Preserve type, answers and total score; check numeric `round_limit` in
-   proposed, normalized and saved Coaching inputs under that guide.
+   Apply [Coaching review](../safe-content-administration/references/coaching-question-design.md)
+   to briefs, normalized inputs and every saved Coaching draft. Verify question
+   order, scoring, `round_limit` and conversation start.
    Fetch `/journeys/plan/` and the shared `/journeys/design-guide/` through
    routing before writing planning fields or expanding item inputs. Apply
    shared defaults to minor cadence, level or style gaps; ask only about material
@@ -121,8 +119,9 @@ app inputs before any write or generation call.
    `input_validation_errors=[]`, `invalid_item_count=0` and
    `requires_selection_count=0` needs no pre-execution `customer_id`. Report
    only verified errors.
-   Use `render_journey_review` when available, otherwise text. Check each saved
-   input's purpose, learner task, language, sources and validation. Check each
+   Use `render_journey_review` when available. Supplement missing Coaching start
+   fields in text. Check saved purpose, learner task, language, sources and
+   validation. Check each
    Episode's `next_generation_brief` outcome, duration, format, company bindings
    and locales. Correct in-scope issues with `journey_plan_update_item_input`;
    re-read and validate. Surface unresolved errors/selections or brief/question/

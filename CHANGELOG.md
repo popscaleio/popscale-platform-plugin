@@ -2,6 +2,13 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
+## [Unreleased]
+
+- Review who starts a Coaching exercise and preview the exact coach greeting
+  or the participant's first action. Flag missing or unclear starts before
+  handoff, show affected Journey tracks, and compare the saved draft against
+  the reviewed start, questions, answers and scoring.
+
 ## [1.6.13] - 2026-12-08
 
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned
