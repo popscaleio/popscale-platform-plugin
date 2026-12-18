@@ -24,12 +24,11 @@ to user-facing names, duplicates and identifiers.
    `list_content_components` and then `get_content_component` for the specific
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
-   For Coaching input authoring or review, apply
-   [question and start review](references/coaching-question-design.md) before
-   creating, including manual drafts, and after reading back the saved draft.
-   Apply [conversation assessment](references/conversation-assessment.md) for
-   Roleplay/Coaching design and review, including participant information and
-   the linked Roleplay audience map before writing or correcting fields.
+   For Coaching drafts, MCP completion and review, apply
+   [question and start review](references/coaching-question-design.md)
+   before creating or copying and on each saved variant.
+   Apply [conversation assessment](references/conversation-assessment.md) to
+   proposed and saved Roleplay/Coaching, with readback per Roleplay profile.
    Before authoring new or rewritten input, fetch the matching writing guide
    from `popscale-docs` as described in the routing skill's "Before authoring"
    step (`/content/writing-good-input/` and format-specific guides). Apply shared
@@ -82,8 +81,9 @@ to user-facing names, duplicates and identifiers.
    combined generation. Follow [Episode replacement](references/tool-workflow.md#episode-replacement).
    Stop affected input corrections when safe regeneration is unavailable;
    continue independent authorized work under the shared local-blocker rule.
-9. Before publication, repeat the conversation-assessment review for affected
-   Roleplay/Coaching content; report unresolved gaps.
+9. Before publication, repeat the Coaching greeting and Roleplay/Coaching
+   conversation reviews. Unresolved participant-text, greeting or assessment
+   findings block handoff.
    Review the root against the public checklists: fetch
    `/journeys/review-before-activation/` and `/content/language-in-exercises/`
    from `popscale-docs` (see the routing skill's "Before authoring" step) and
@@ -100,7 +100,9 @@ to user-facing names, duplicates and identifiers.
 10. Follow [generation-verification.md](references/generation-verification.md)
     before generation claims, using the evidence checker when available. Read
     visible saved output and source use; verify redacted instructions through
-    metadata only. Report content names, draft/publication status, generation,
+    metadata only. Complete participant-text readback after creation or
+    regeneration and before reporting Coaching/Roleplay ready.
+    Report content names, draft/publication status, generation,
     freshness, provenance and concrete remaining review needs separately.
     Never invent links, fields, completion, permissions or hidden output text.
 

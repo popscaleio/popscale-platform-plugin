@@ -131,30 +131,17 @@ The input is a local envelope, not an MCP request:
   requires both to link to these new requests. Empty IDs mean regeneration is
   pending/blocked, not permission to reuse old successful evidence.
 
-Copy evidence without inventing or changing values. Keep root/availability,
-artifact status/IDs/timestamp/modified flag, request ID/status/target_object_id/
-step_count, and step ID/status. Unneeded names, content and error messages may be
-omitted. Check outer transport errors before unwrapping the successful data.
+Check transport errors first. Copy evidence exactly, retaining all linkage,
+status and step counts. Omit unnecessary content, names and error messages.
+Verify company, target type and scope independently. The checker cannot
+authenticate JSON, detect missing work or infer type from IDs. Unlinked native
+rows stay unverified.
 
-This checker assumes authentic, fresh reads from one selected company; it cannot
-authenticate supplied JSON, discover omitted work, or infer target type from
-numeric IDs. Verify company, target type and scope in the workflow first. It
-supports linked registered artifacts; native rows without linkage stay
-unverified. Exit zero means a report was produced, not that verification passed.
-Read `can_report_requested_generation_complete` and every artifact row. A true
-value covers only the supplied scope, not a whole Journey or publication.
-For a Coaching input update, also require
-`coaching_input_regeneration_complete=true`; neither an old successful pair nor
-only one regenerated instruction completes the workflow. Verify saved text with
-the product reads even when the checker confirms the metadata.
-For generation-only outputs, also read `generation_only_workflow_failures` and
-each row's `workflow_status`. An edited output stays a failure despite green
-readiness. Those rows and failures cover only `requested_artifacts`; before
-activation, inspect every protected output on each affected root, including
-ones outside a prior report's scope. The checker evaluates supplied metadata.
-Read visible saved output and its linkage where MCP exposes it; never require
-text readback for the three redacted instructions. Report metadata verification
-without claiming to have reviewed their text.
+Exit zero means a report exists. Require `can_report_requested_generation_complete`,
+inspect `generation_only_workflow_failures` and each `workflow_status`. Coaching
+input edits also require `coaching_input_regeneration_complete=true`. Check
+visible saved results separately. Only supplied artifacts are covered. Before
+activation inspect every protected output on each affected root.
 
 ### Guard a proposed manual write
 
@@ -165,24 +152,15 @@ local Python must run:
 python3 <skill-directory>/scripts/verify_generation_evidence.py --check-manual-write < proposed-arguments.json
 ```
 
-Provide the proposed tool arguments privately through stdin or a private local
-temporary file. The guard examines `content_type` and `fields`, never prints
-field values, and makes no product call. Exit 3 means protected fields are
-present: do not send the payload or silently remove fields and pretend the full
-request succeeded. Exit 2 means invalid input. Exit 0 only means this field guard
-passed; it does not grant authorization, establish editability, or bypass other
-checks. Confirmations, active/draft status, and manual-edit requests cannot
-override the exclusion. Without local Python, apply the identical field check
-before calling a write tool. Episode root `script` and component/direct-child
-`script_text` are rejected even with empty/null values or in mixed payloads;
-`model_steering` (Script input) remains subject to normal input-edit checks.
-The helper checks field names, not all tool schemas or nested payloads. Other
-write routes obey the same generation-only rule; never bury generated script
-text in another field as a workaround. Native variant verification still uses
-actual product reads; the checker cannot invent missing freshness/linkage.
+Use private stdin. The offline guard checks `content_type` and `fields`
+names only, without echoing values. Exit 2 means invalid input. Exit 3 blocks
+protected fields even with confirmations. Never silently omit them and claim
+success. Exit 0 still requires authorization, schema and nested payload checks.
+All routes exclude generated outputs, including null, empty or embedded Episode
+`script` and variant `script_text`. Edit `model_steering` under normal rules.
 
-Without local execution, apply the same rules to tool results and disclose that
-the checker was not run. Missing evidence must still remain unverified.
+Without local execution apply identical checks before writing or reporting,
+disclose the skipped checker and leave missing evidence unverified.
 
 ## Final report
 

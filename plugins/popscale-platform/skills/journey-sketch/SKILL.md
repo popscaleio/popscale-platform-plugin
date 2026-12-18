@@ -30,9 +30,12 @@ only product terms.
    matrix to compare situations, objections, practice focus and difficulty.
    Run `python3 scripts/render_sketch.py render-participant PLAN.json PARTICIPANT.html`
    for the pre-exercise participant preview. Deliver both links with the
-   reviewer revision. The participant file contains explicitly
-   participant-facing text, Roleplay openings and the reviewed Coaching start.
-   Check that Roleplay tasks let the participant discover the customer's needs.
+    reviewer revision. Use `participant_texts` for Coaching and Roleplay and
+    review findings by exercise and track. Apply the shared
+    [participant-text checks](../safe-content-administration/references/conversation-assessment.md#participant-information).
+    The participant file shows participant-facing text, Roleplay openings and
+    the reviewed Coaching start. Check that Roleplay tasks let the participant
+    discover the customer's needs.
    Keep the reviewer file and plan with authorized reviewers. Render both
    again on feedback. Without local file execution, offer labeled chat previews.
    Where useful, add short Roleplay test dialogues that exercise likely
@@ -62,7 +65,13 @@ only product terms.
    each Roleplay scenario and customer. Maintain source pins, exact questions,
    answers and points where supported; surface material differences before
    proceeding. Treat HTML as review output and use supported product fields
-   for the handoff.
+   for the handoff. Carry both reviewed participant texts and any accepted
+   omission forward by item ID. An input field such as `session_description`
+   or `scenario_description` may seed generation and does not prove the
+   final participant text. After authorized execution, compare the actual
+   child roots with these exact reviewed values. If an in-scope correction
+   produces different participant text, render both views again and get the
+   changed revision reviewed before reporting a verified handoff.
 3. Stop at reviewed, validated inputs when preparation is the authorized scope.
    Platform-generated instructions and scripts, Journey execution, activation
    and assignment follow the existing workflow and its approvals. Report what

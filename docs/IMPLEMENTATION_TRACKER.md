@@ -13,6 +13,7 @@ Last updated: 2026-12-18
   and one approval for ten synthetic Journey drafts. Check playback, placement
   and completion rules, then archive the original after its last dependency is
   removed.
+
 ## Coaching conversation start
 
 - [x] Add start order and participant preview to the Journey sketch. Show
@@ -873,3 +874,28 @@ Directory gates are intentionally separate from the public GitHub V1 release.
 - Local verification: 93 unit/contract/package tests, release validation, both
   changed skill validators and live read-only Docs MCP smoke passed. Runtime
   text: 22,844 words within the existing 23,000-word ceiling (29 files).
+
+## Participant-text review — unreleased
+
+- Journey sketches show both pre-start fields and findings by exercise and
+  track. A deliberately omitted preparation field has a private review reason.
+- Journey handoff and direct creation use the same text review, focused
+  generation, and comparison against fresh root readback.
+- Shared Roleplay review checks every profile against both saved texts, tracks
+  each field's provenance and review status, verifies assessment dependencies
+  after Description changes, and checks profiles, criteria and scores after
+  a correction.
+- [Test Company acceptance procedure](evaluation/participant-text-review.md)
+  covers both paths, three fictional customer profiles and participant views.
+  Live writes and pre-start checks require explicit confirmation in Test Company.
+
+## Coaching greetings — unreleased
+
+- Apply one greeting rule to standalone and Journey Plan creation, MCP
+  completion and activation review. Keep Roleplay customer openings separate.
+- Compare each saved variant with the reviewed greeting and verify that
+  corrections preserve all other inputs. Use the existing post-edit
+  generation evidence checks for both Coaching instructions.
+- [Synthetic host and listening cases](evaluation/coaching-first-line.md)
+  cover meaning, length, template reuse and active edits. Live corrections
+  and listening trials remain pending in an authorized test company.
