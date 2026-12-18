@@ -8,6 +8,13 @@ All notable changes to the Popscale Platform plugin are documented here.
   or the participant's first action. Flag missing or unclear starts before
   handoff, show affected Journey tracks, and compare the saved draft against
   the reviewed start, questions, answers and scoring.
+- Review Scenario description and Education text separately for Coaching and
+  Roleplay. The Journey sketch lists missing, placeholder, repeated and
+  intentionally omitted texts by exercise and track. Compare both saved
+  participant texts before handing over a Journey or a standalone exercise.
+- Report the origin and review status of both Roleplay texts. Check saved
+  wording against each customer profile, quote scope or disclosure findings,
+  and verify assessment freshness and preservation of profiles and scoring.
 
 ## [1.6.13] - 2026-12-08
 

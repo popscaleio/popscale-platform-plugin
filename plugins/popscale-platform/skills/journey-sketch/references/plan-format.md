@@ -24,6 +24,22 @@ participant HTML shows the Journey structure, learner fields and any explicit
 Roleplay or Coaching opening. Review the intended audience of authored titles and
 learner fields before sharing a participant preview.
 
+For Coaching and Roleplay, put the pre-start task and preparation in
+`participant_texts`. Use `description_public` for **Scenario description**
+and `education_text` for **Education text**. Use these keys independently of
+the plan language. An older plan without `participant_texts` can use a unique
+learner field labeled **Scenario description** or **Education text** (or their
+Swedish equivalents). Move these values into `participant_texts` when revising
+the plan. `fields` can be empty when `participant_texts` is present.
+
+Both text values may be null or blank in a draft. The reviewer summary lists
+missing fields, placeholders and repeated text by exercise and every track
+that uses it. For an expressly accepted omission, leave `education_text`
+blank and set `education_text_omission_reason` to the reason. The reason is
+private review data. Leave it out of Popscale payloads and participant output.
+The participant preview puts the description under the task and shows
+expandable preparation when text is present.
+
 An item can also have the following optional properties. Keep every detail the
 user needs to approve in the visible sketch before handing it off.
 
@@ -69,3 +85,16 @@ duration sums its items. Revision verification includes every field and the
 HTML template, and checks the reviewer preview as rendered.
 Use distinct item IDs when regional Coaching variants differ in language,
 opening, or other content. Share an ID when tracks use the same exercise.
+
+The local checker also accepts a single `participant_texts` object:
+
+```bash
+python3 scripts/render_sketch.py check-participant-texts REVIEWED.json --saved SAVED.json
+```
+
+`--saved` is optional during drafting. For readback, extract both actual
+`description_public` and `education_text` values from a fresh Popscale detail
+read for the same exercise. An absent key is an unread field. The checker
+prints review findings and field-level matches. It exits unsuccessfully for
+unresolved findings or mismatches. Human or host review still checks whether
+the texts serve distinct purposes and keep assessment content private.

@@ -15,7 +15,7 @@ spec.loader.exec_module(sketch)
 
 
 def item(key, kind, minutes):
-    return {
+    result = {
         "id": key, "format": kind, "title": f"Exercise {key}", "minutes": minutes,
         "goal": "Help a visitor choose a library service.",
         "fields": [
@@ -23,6 +23,12 @@ def item(key, kind, minutes):
             {"label": "Other information", "text": "The example visit is on Monday.", "audience": "author"},
         ],
     }
+    if kind in ("coaching_session", "roleplay"):
+        result["participant_texts"] = {
+            "description_public": "Help a library visitor plan their first visit.",
+            "education_text": "Start with an open question about what they want to do.",
+        }
+    return result
 
 
 def plan_fixture():
@@ -107,8 +113,13 @@ class JourneySketchTests(unittest.TestCase):
         revision, review = sketch.render(self.plan, self.template)
         _, participant = sketch.render(self.plan, self.template, participant=True)
         for value in ("Deltagarvy", "Task", "Ask when the visitor can come.",
-                      "Could you help me arrange a visit?", "Hej, jag är din coach!"):
+                      "Could you help me arrange a visit?", "Hej, jag är din coach!",
+                      '<h4>Din uppgift</h4><p>Help a library visitor plan their first visit.',
+                      '<summary>Förberedelse</summary>',
+                      "Start with an open question about what they want to do."):
             self.assertIn(value, participant)
+        self.assertIn("<h4>Scenario description</h4>", review)
+        self.assertIn("<h4>Education text</h4>", review)
         hidden_values = [
             revision, "Show one suitable service.", "Confirm pilot date.", "Fictional facilitator notes",
             "The example visit is on Monday.", "The visitor prefers a quiet hour.",
@@ -121,6 +132,94 @@ class JourneySketchTests(unittest.TestCase):
             with self.subTest(value=value):
                 self.assertNotIn(value, participant)
                 self.assertIn(value, review)
+
+    def test_missing_preparation_lists_one_exercise_and_all_its_tracks(self):
+        roleplay = self.plan["items"][3]
+        roleplay["participant_texts"]["education_text"] = " \n"
+        _, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        self.assertIn(
+            "<strong>Förberedelsetext saknas</strong> · Exercise call · Track North, Track South",
+            review,
+        )
+        self.assertEqual(review.count("Förberedelsetext saknas"), 1)
+        self.assertNotIn("Förberedelsetext saknas", participant)
+        self.assertEqual(participant.count('<summary>Förberedelse</summary>'), 2)
+
+    def test_omission_is_reviewed_without_leaking_reason_to_participant(self):
+        standalone = self.plan["items"][-1]
+        standalone["fields"] = []
+        standalone["participant_texts"].update(
+            education_text=None, education_text_omission_reason="Pilot tests unaided discovery."
+        )
+        rev, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        self.assertIn(
+            "Förberedelsetext har avsiktligt utelämnats</strong> · Exercise extra · Frivillig träning",
+            review,
+        )
+        self.assertIn("Pilot tests unaided discovery.", review)
+        self.assertNotIn("Pilot tests unaided discovery.", participant)
+        self.assertNotIn("avsiktligt utelämnats", participant)
+        standalone["participant_texts"]["education_text"] = "Ask one question at a time."
+        changed, review = sketch.render(self.plan, self.template)
+        self.assertIn("Både förberedelsetext och skäl för utelämning finns", review)
+        self.assertNotEqual(rev, changed)
+
+    def test_flags_placeholders_and_normalized_repeat(self):
+        coaching = self.plan["items"][1]["participant_texts"]
+        coaching.update(description_public="Hjälp en besökare.", education_text="HJÄLP en   besökare!")
+        self.plan["items"][3]["participant_texts"]["description_public"] = "[Fyll i beskrivningen]"
+        self.plan["items"][-1]["participant_texts"]["education_text"] = "{{ tips }}"
+        _, review = sketch.render(self.plan, self.template)
+        for finding in (
+            "Förberedelsetexten upprepar beskrivningen</strong> · Exercise guide · Track North",
+            "Scenariobeskrivningen innehåller en platshållare</strong> · Exercise call",
+            "Förberedelsetexten innehåller en platshållare</strong> · Exercise extra",
+        ):
+            self.assertIn(finding, review)
+
+    def test_legacy_fields_still_render_without_typed_participant_texts(self):
+        coaching = self.plan["items"][1]
+        coaching.pop("participant_texts")
+        coaching["fields"].append({
+            "label": "Scenario description", "text": "Help a visitor.", "audience": "learner",
+        })
+        _, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        self.assertIn("Förberedelsetext saknas</strong> · Exercise guide", review)
+        self.assertNotIn("Scenariobeskrivning saknas", review)
+        self.assertIn("Ask when the visitor can come.", participant)
+        self.assertEqual(participant.count("<h4>Din uppgift</h4><p>Help a visitor."), 1)
+
+    def test_checker_requires_both_fresh_saved_texts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            reviewed_path = Path(tmp) / "reviewed.json"
+            saved_path = Path(tmp) / "saved.json"
+            reviewed = dict(self.plan["items"][1]["participant_texts"])
+
+            def check(saved=None):
+                reviewed_path.write_text(json.dumps(reviewed), encoding="utf-8")
+                args = [sys.executable, str(SCRIPT), "check-participant-texts", str(reviewed_path)]
+                if saved is not None:
+                    saved_path.write_text(json.dumps(saved), encoding="utf-8")
+                    args += ["--saved", str(saved_path)]
+                return subprocess.run(args, capture_output=True, text=True, check=False)
+
+            self.assertEqual(check(reviewed).returncode, 0)
+            for field in ("description_public", "education_text"):
+                with self.subTest(field=field):
+                    drift = check({**reviewed, field: "Changed after review."})
+                    self.assertEqual(drift.returncode, 1)
+                    self.assertFalse(json.loads(drift.stdout)["saved_matches"][field])
+                    self.assertEqual(check({k: v for k, v in reviewed.items() if k != field}).returncode, 1)
+            reviewed["education_text"] = ""
+            self.assertEqual(json.loads(check().stdout)["findings"], {"education_text": "preparation_missing"})
+            self.assertEqual(check().returncode, 1)
+            reviewed["education_text_omission_reason"] = "User chose independent practice."
+            saved = {"description_public": reviewed["description_public"], "education_text": None}
+            self.assertEqual(check(saved).returncode, 0)
+            self.assertEqual(check({**saved, "education_text": "Unexpected preparation."}).returncode, 1)
 
     def test_participant_first_keeps_empty_coach_line_and_shows_action(self):
         guide = self.plan["items"][1]
