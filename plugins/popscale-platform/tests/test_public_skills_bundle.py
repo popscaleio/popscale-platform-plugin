@@ -76,6 +76,18 @@ class PublicSkillsBundleTests(unittest.TestCase):
         updated = json.loads(self.build(changed))
         self.assertNotEqual(bundle["skill_bundle_sha256"], updated["skill_bundle_sha256"])
 
+    def test_roleplay_source_handoff_is_reachable_from_both_public_entrypoints(self):
+        content = sources()
+        reference = "skills/safe-content-administration/references/roleplay-sources.md"
+        for skill in ("route-popscale-requests", "safe-content-administration"):
+            paths, _ = builder.dependency_closure(content, [f"skills/{skill}/SKILL.md"])
+            self.assertIn(reference, paths)
+        bundle = json.loads(self.build(content))
+        self.assertIn(reference, bundle["required_reference_paths"])
+        self.assertIn("content_detail", bundle["required_tools"])
+        self.assertIn("knowledge_asset_version_detail", bundle["required_tools"])
+        self.assertFalse(any("picker" in name for name in bundle["required_tools"]))
+
     def test_file_capable_sketch_stays_out_of_the_text_only_bundle(self):
         content = sources()
         for path in builder.LOCAL_ONLY_MARKDOWN:

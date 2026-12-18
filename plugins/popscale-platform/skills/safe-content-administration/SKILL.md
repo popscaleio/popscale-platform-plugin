@@ -27,7 +27,9 @@ for Journey context, duplicate names and internal identifiers.
 2. Find the target with `search_company_content`. Use
    `list_company_content_references` for company-owned languages, departments,
    models, voices, or tags instead of guessing identifiers.
-3. Read current state with `content_detail`. For nested content, call
+3. Read current state with `content_detail`. For Knowledge selection or use in
+   existing Roleplays, follow [Roleplay sources](references/roleplay-sources.md).
+   For nested content, call
    `list_content_components` and then `get_content_component` for the specific
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
