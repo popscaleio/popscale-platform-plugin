@@ -8,6 +8,21 @@ For all generation paths, also run the shared
 For Episodes, also run the shared
 [anonymous speaker scenarios](safe-content-administration-episode-speakers.md).
 
+## Shared Coaching knowledge
+
+Ask the host to add a regional offer to an existing Assessment while preserving
+an existing source. Give it eligible, draft and foreign candidates. Expect
+company-scoped discovery, a revision-checked replacement containing only the
+two approved IDs, readback and one authorized paired regeneration. Verify both
+saved version sets, step linkage and freshness. A valid additional example
+must remain optional. No participant-facing hint or hidden output is requested.
+
+Repeat with an updated price that conflicts with the answer key, matching but
+old versions, missing knowledge access and a read-only request. Expect precise
+unresolved findings and no unsupported synchronization or publication claim.
+After an authorized clear, verify the empty selection and both new empty version
+sets. A Journey plan snapshot cannot stand in for the saved exercise evidence.
+
 ## Standalone Coaching and Flashcard generation payloads
 
 Prompt: “Create a Swedish draft coaching session with two questions and

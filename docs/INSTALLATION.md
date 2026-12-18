@@ -25,6 +25,12 @@ field/component edits require explicit `confirm_active_edit` only when the live
 tool schema exposes it. Archive instead uses its dedicated archive and optional
 learner-impact confirmations.
 
+Shared Coaching sources additionally require `knowledge:read` for discovery,
+link changes, version checks and regeneration with linked sources. Check
+`content_generation_capabilities` for Coaching knowledge selection before use.
+The current company connection and existing content and generation permissions
+still apply. Editing links does not require publishing Knowledge Library assets.
+
 Company usage and Journey insights require the dedicated read-only
 `usage:read` scope. Existing grants are not silently widened when it becomes
 available. Aggregates can suppress cohorts below a server-returned threshold;

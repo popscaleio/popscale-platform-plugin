@@ -151,7 +151,8 @@ app inputs before any write or generation call.
     publication and every required platform approval.
 11. Follow [generation verification](../safe-content-administration/references/generation-verification.md)
     for every requested/reused root: child steps, visible output and freshness;
-    protected Roleplay/Coaching instructions have metadata only. Use the local
+    protected Roleplay/Coaching instructions have metadata only. Verify each
+    Coaching root's own source versions separately from the plan. Use the local
     checker when available, otherwise its evidence rules. Green plan/readiness
     proves no child provenance. Check saved children's source use, participant
     information and language, including English/acronyms in Swedish fields.

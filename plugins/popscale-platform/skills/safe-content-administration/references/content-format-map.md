@@ -83,20 +83,23 @@ correcting participant text, without overwriting existing material or changing i
   wording, progression, aligned answers, score-preserving splits and numeric
   `round_limit` inputs/readback.
 
-- Any Coaching generation input change requires BOTH `agent_prompt` and
-  `evaluation_instructions`, regardless of freshness.
-- Follow [tool-workflow.md](tool-workflow.md) for the pair after final inputs;
-  later edits require new generation, never an old successful run.
-- Administrative changes that do not alter generation inputs, such as department
-  assignment, do not by themselves require instruction regeneration.
+- Check `coaching_session.knowledge_selection` in capabilities and
+  `knowledge:read`. Search `knowledge_assets_list` with `generation_eligible=true`.
+  Inspect `content_detail.fields.knowledge_context` and saved `knowledge_asset_ids`.
+  Missing fields leave links unverified.
+- Allow supported alternatives. Examples add no requirements. Reserve
+  `evaluation_input` for scoring. Keep Assessment answers and hints private.
+  Flag conflicting claims for review before generating.
+- Create or update `fields.knowledge_asset_ids` with the full selection.
+  Preserve unrelated links. Only `[]` clears all. Verify readback. Omit
+  overrides on paired regeneration. New orders refresh approved versions,
+  retries retain accepted versions. Follow [verification](generation-verification.md).
+- Administrative changes alone require no regeneration.
 
-### Coaching sessions and challenges: root editing
+### Coaching sessions and challenges
 
-- These formats expose focused root fields rather than nested component CRUD.
-- Change only fields returned as editable. Model, voice, and department IDs
-  must come from company-scoped references.
-- Apply the generation-only exclusions above before selecting any root field.
-  In particular, `agent_prompt` is generated output, not a source-field edit.
+Edit only supported root inputs. Resolve models, voices and departments
+through company references.
 
 ### Episodes
 

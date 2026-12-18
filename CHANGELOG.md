@@ -2,6 +2,11 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
+## Unreleased
+
+- Select and verify shared Coaching sources on compatible backends. Check both
+  instruction versions against the intended approved sources after regeneration.
+
 ## [1.6.13] - 2026-12-08
 
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned

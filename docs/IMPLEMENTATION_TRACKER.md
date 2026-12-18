@@ -1,6 +1,14 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-08
+Last updated: 2026-12-14
+
+## Shared Coaching knowledge — local candidate
+
+- Follow saved Coaching links and compare both instruction version sets with
+  current approved sources, including removals and changed source versions.
+- Keep existing MCP endpoints, manifests and tool names. Verify the compatible
+  backend and [host scenarios](evaluation/safe-content-administration.md)
+  before a separately authorized release. Live host checks remain pending.
 
 ## Journey sketch release — 1.6.13
 

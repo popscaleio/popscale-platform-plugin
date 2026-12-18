@@ -70,17 +70,10 @@ available before `content_update`; a failed guard prevents the call.
 
 ## Dependency changes and generation-only outputs
 
-For Coaching input changes, the required output scope is always BOTH
-`agent_prompt` and `evaluation_instructions`, regardless of per-artifact freshness
-or dependency hints. Include the pair in the input-update operation and its
-required authorization from the outset; do not ask again when already covered.
-If the user explicitly forbids regeneration, explain the conflict and stop
-before making a new input edit rather than completing a source-only update.
-If generation is already known to be unavailable for the target, resolve the
-draft/capability blocker before starting new Coaching input edits. Report any
-inputs already saved as an incomplete update.
-A known regeneration blocker (for example an active session) counts here; do
-not save new Coaching inputs while the mandatory pair cannot follow.
+Include BOTH `agent_prompt` and `evaluation_instructions` in Coaching input-edit
+authorization regardless of freshness. Reuse covering intent. If regeneration
+is unavailable or forbidden, stop before editing. Report saved inputs without
+the pair as incomplete. Verify [source edits](content-format-map.md#coaching-sessions).
 
 Pick the subpart from the intent. The table is the contract for existing roots;
 the live capabilities decide whether the subpart is supported for the current

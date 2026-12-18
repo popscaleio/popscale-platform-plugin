@@ -68,6 +68,32 @@ def _index(rows, key):
     return result
 
 
+def _coaching_knowledge_current(context, expected_ids):
+    """Check only source identities and versions. Never emit reference data."""
+    if not isinstance(context, dict) or context.get("versions_match") is not True:
+        return False
+    if context.get("conflicts") != []:
+        return False
+    _complete_result(context)
+
+    def versions(rows, *, current=False):
+        result = {}
+        for asset_id, row in _index(rows, "id").items():
+            version = row.get("version")
+            if (type(asset_id) is not int or asset_id <= 0
+                    or type(version) is not int or version <= 0
+                    or (current and row.get("status") != "current")):
+                return None
+            result[asset_id] = version
+        return result
+
+    sources = versions(context.get("sources"), current=True)
+    return (sources is not None
+            and (expected_ids is None or set(sources) == set(expected_ids))
+            and sources == versions(context.get("agent_versions"))
+            and sources == versions(context.get("evaluation_versions")))
+
+
 def verify(evidence):
     _complete_result(evidence)
     root = _complete_result(evidence.get("root"))
@@ -92,7 +118,22 @@ def verify(evidence):
             or any(type(request_id) is not int or request_id <= 0 for request_id in coaching_requests)
             or len(set(coaching_requests)) != len(coaching_requests)):
         raise ValueError("Expected unique server request IDs.")
-    if coaching_changed:
+    expected_ids = evidence.get("expected_coaching_asset_ids")
+    knowledge_current = None
+    if "expected_coaching_asset_ids" in evidence:
+        if (root["content_type"] != "coaching_session" or not isinstance(expected_ids, list)
+                or any(type(value) is not int or value <= 0 for value in expected_ids)
+                or len(set(expected_ids)) != len(expected_ids)):
+            raise ValueError("Provide unique positive Coaching source IDs.")
+    if root["content_type"] == "coaching_session":
+        context = freshness.get("knowledge_context")
+        linked = isinstance(context, dict) and any(
+            context.get(field) for field in ("sources", "agent_versions", "evaluation_versions", "conflicts")
+        )
+        if expected_ids is not None or (linked and (
+                coaching_changed or set(keys) & GENERATION_ONLY_OUTPUTS["coaching_session"])):
+            knowledge_current = _coaching_knowledge_current(context, expected_ids)
+    if coaching_changed or knowledge_current is not None:
         if root["content_type"] != "coaching_session":
             raise ValueError("Coaching input-change context requires a Coaching root.")
         keys = list(dict.fromkeys(keys + ["agent_prompt", "evaluation_instructions"]))
@@ -145,7 +186,7 @@ def verify(evidence):
             "request_status": request.get("status", "unavailable"),
             "generation_only": generation_only, "workflow_status": workflow_status,
         })
-    complete = bool(requests) and all(
+    complete = knowledge_current is not False and bool(requests) and all(
         request.get("status") == "completed"
         and request.get("target_object_id") == root["object_id"]
         and type(request.get("step_count")) is int
@@ -174,6 +215,7 @@ def verify(evidence):
         ],
         "can_report_requested_generation_complete": complete,
         "coaching_input_regeneration_complete": coaching_complete,
+        "coaching_knowledge_current": knowledge_current,
         "readiness": "check_separately",
     }
 

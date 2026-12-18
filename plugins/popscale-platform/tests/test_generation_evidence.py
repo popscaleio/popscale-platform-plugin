@@ -286,6 +286,45 @@ class CoachingInputRegenerationTests(unittest.TestCase):
             row["key"] = key
         return data
 
+    def linked_sample(self):
+        data = self.sample()
+        data["expected_coaching_asset_ids"] = [7, 9]
+        versions = [{"id": 7, "version": 1}, {"id": 9, "version": 2}]
+        data["freshness"]["knowledge_context"] = {
+            "sources": [dict(asset, status="current") for asset in versions],
+            "versions_match": True, "agent_versions": versions,
+            "evaluation_versions": list(reversed(versions)), "conflicts": [],
+        }
+        return data
+
+    def test_current_coaching_sources_match_both_saved_version_sets(self):
+        data = self.linked_sample()
+        report = verifier.verify(data)
+        self.assertTrue(report["coaching_knowledge_current"])
+        self.assertTrue(report["coaching_input_regeneration_complete"])
+        data["expected_coaching_asset_ids"] = []
+        self.assertFalse(verifier.verify(data)["can_report_requested_generation_complete"])
+        data["freshness"]["knowledge_context"].update(sources=[], agent_versions=[], evaluation_versions=[])
+        self.assertTrue(verifier.verify(data)["coaching_knowledge_current"])
+
+    def test_coaching_synchronization_requires_current_uncontested_evidence(self):
+        for change in ({"versions_match": False}, {"evaluation_versions": []},
+                       {"conflicts": [{"source": "PRIVATE_CLAIM"}]},
+                       {"agent_versions": [{"id": 7, "version": 2}, {"id": 9, "version": 2}]},
+                       {"sources": [{"id": 7, "version": 2, "status": "updated"},
+                                    {"id": 9, "version": 2, "status": "current"}]}):
+            with self.subTest(change=change):
+                data = self.linked_sample()
+                data["freshness"]["knowledge_context"].update(change)
+                report = verifier.verify(data)
+                self.assertFalse(report["coaching_knowledge_current"])
+                self.assertFalse(report["coaching_input_regeneration_complete"])
+                self.assertFalse(report["can_report_requested_generation_complete"])
+                self.assertNotIn("PRIVATE_CLAIM", json.dumps(report))
+        data = self.linked_sample()
+        del data["freshness"]["knowledge_context"]
+        self.assertFalse(verifier.verify(data)["coaching_knowledge_current"])
+
     def test_both_new_outputs_complete_coaching_input_update(self):
         report = verifier.verify(self.sample())
         self.assertTrue(report["coaching_input_regeneration_complete"])

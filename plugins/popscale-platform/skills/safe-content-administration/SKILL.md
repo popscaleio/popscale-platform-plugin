@@ -31,6 +31,8 @@ for Journey context, duplicate names and internal identifiers.
    `list_content_components` and then `get_content_component` for the specific
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
+   For Coaching source selection, refresh or review, follow
+   [shared knowledge](references/content-format-map.md#coaching-sessions).
    For Coaching input authoring or review, apply
    [question design](references/coaching-question-design.md): one primary goal,
    type-appropriate progression, aligned answers and preserved total score.
@@ -90,10 +92,8 @@ for Journey context, duplicate names and internal identifiers.
    Choose from intent, never from what is available. Changed criteria mean
    `evaluation_criteria`, which replaces the whole criteria list; disclose that
    effect and verify it is covered by the user's intent.
-   **Coaching exception:** any Coaching input change regenerates BOTH
-   `agent_prompt` and `evaluation_instructions` afterwards, never only the one
-   marked stale and never an older run. If the pair cannot be generated, report
-   the update as incomplete.
+   Coaching input changes require a new `agent_prompt` and
+   `evaluation_instructions` pair even when only one appears stale.
    For Episodes, apply [speaker and voice rules](references/episode-speakers.md)
    to Script input (`model_steering`), listening guidance, review and supported
    combined generation.
