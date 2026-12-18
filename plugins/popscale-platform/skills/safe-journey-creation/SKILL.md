@@ -64,11 +64,8 @@ app inputs before any write or generation call.
    [conversation assessment](../safe-content-administration/references/conversation-assessment.md)
    to briefs, item inputs and saved children before activation, including
    participant information.
-   For Coaching items, apply shared
-   [question design](../safe-content-administration/references/coaching-question-design.md)
-   to the generation brief and review generated item inputs before execution.
-   Preserve type, answers and total score; check numeric `round_limit` in
-   proposed, normalized and saved Coaching inputs under that guide.
+   Apply [Coaching input checks](../safe-content-administration/references/coaching-question-design.md)
+   to briefs and templates before reuse. Preserve type, answers and total score.
    Fetch `/journeys/plan/` and the shared `/journeys/design-guide/` through
    routing before writing planning fields or expanding item inputs. Apply
    shared defaults to minor cadence, level or style gaps; ask only about material
@@ -122,14 +119,17 @@ app inputs before any write or generation call.
    `requires_selection_count=0` needs no pre-execution `customer_id`. Report
    only verified errors.
    Use `render_journey_review` when available, otherwise text. Check each saved
-   input's purpose, learner task, language, sources and validation. Check each
-   Episode's `next_generation_brief` outcome, duration, format, company bindings
-   and locales. Correct in-scope issues with `journey_plan_update_item_input`;
-   re-read and validate. Surface unresolved errors/selections or brief/question/
-   score decisions. These are inputs, not generated content.
-8. Recap execution against the authorized scope. Reuse clear creation intent;
-   respect planning-only requests, requested checkpoints and platform approvals.
-   Ask about unresolved material changes; validation supplies no authorization.
+   input's purpose, learner task, language, sources and validation. Apply Coaching
+   input checks to each saved `coach_first_line`, question set and numeric
+   `round_limit` before execution. Inspect linked roots directly without edits.
+   Check each Episode's `next_generation_brief` outcome, duration, format,
+   company bindings and locales. Correct authorized generated inputs with
+   `journey_plan_update_item_input`, then re-read and validate. Surface unresolved
+   errors/selections or brief/question/score decisions. Distinguish inputs from
+   generated content.
+8. Recap the scope and require explicit confirmation to execute the reviewed
+   plan. Reuse a confirmation that covers this revision. Honor planning-only
+   requests, checkpoints and platform approvals. Resolve material changes first.
 9. Call `journey_plan_execute` under that intent and platform approvals. Poll
    `generation_request_detail`; reconcile only on status/server guidance.
    `waiting_for_scenario`/`child_request_created` are pending; `linked` is done.
@@ -141,11 +141,13 @@ app inputs before any write or generation call.
    need one scenario and distinct customers. Require `journey_draft_ready` and
    every requested saved link for completion. Give short pending status and
    supported navigation/Open controls; keep IDs in technical detail.
-10. For publication, review the whole Journey against the public checklist
+10. Before handoff or publication, recheck every saved Coaching greeting,
+    including linked exercises. For publication, review the Journey against
     (`/journeys/review-before-activation/`, fetched through routing): structure,
     text, scoring, attempts, naming and format mix. Correct in-scope issues;
     group unresolved/material decisions. Structure edits on an enrolled Journey
-    retain their complete-structure ProductAction review. Then follow the
+    retain complete-structure ProductAction review. Explicitly confirm publication
+    and follow the
     [publication workflow](references/publication.md): use a supported exact
     server-owned bundle for whole-Journey publication, preserving individual
     publication and every required platform approval.

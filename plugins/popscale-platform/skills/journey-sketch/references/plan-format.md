@@ -29,8 +29,10 @@ user needs to approve in the visible sketch before handing it off.
 
 - `sources`: source labels, versions and relevant sections as strings.
 - `reference_facts` for Coaching: records with `question`, `answer` and
-  positive integer `max_points`. Use fields for Coaching type, context,
-  Evaluation input and any reviewed delivery settings.
+  positive integer `max_points`. Use author fields for
+  [Coach first line](../../safe-content-administration/references/coaching-question-design.md#coach-first-line),
+  Coaching type, context, Evaluation input and any reviewed delivery settings.
+  Check the greeting before copying a template and carry it into the item inputs.
 - `cards` for Flashcards: records with `front` and `back`.
 - `criteria` for Roleplay: records with `name`, `description` and positive
   integer `max_points`. Use author fields for the hidden customer profile,

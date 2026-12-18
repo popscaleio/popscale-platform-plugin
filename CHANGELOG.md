@@ -2,6 +2,13 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
+## Unreleased
+
+- Keep Coach first line to a single greeting of at most 60 characters in
+  the exercise language. Check shared templates before copying and compare
+  each saved Coaching variant with its reviewed greeting. Verify that focused
+  corrections preserve other inputs and regenerate both instructions.
+
 ## [1.6.13] - 2026-12-08
 
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned

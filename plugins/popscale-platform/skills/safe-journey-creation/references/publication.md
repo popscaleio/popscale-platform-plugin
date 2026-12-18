@@ -15,6 +15,7 @@ separate explicit allocation review.
 Review company, Journey, deduplicated roots, versions, audience, readiness and
 cost effects in `journey_publication_review` v1. Empty selectors do not imply
 global learner access. Publication includes no generation/debit. Check every
+saved [Coaching greeting](../../safe-content-administration/references/coaching-question-design.md#coach-first-line) and every
 root's current detail/freshness, including active ones: `legacy_unknown`,
 `output_edited`, `stale`, `generating` or unavailable proof blocks. Pending
 customer generation/linking must finish first.

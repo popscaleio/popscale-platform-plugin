@@ -849,3 +849,14 @@ Directory gates are intentionally separate from the public GitHub V1 release.
 - Local verification: 93 unit/contract/package tests, release validation, both
   changed skill validators and live read-only Docs MCP smoke passed. Runtime
   text: 22,844 words within the existing 23,000-word ceiling (29 files).
+
+## Coaching greetings — unreleased
+
+- Apply one greeting rule to standalone and Journey Plan creation, MCP
+  completion and activation review. Keep Roleplay customer openings separate.
+- Compare each saved variant with the reviewed greeting and verify that
+  corrections preserve all other inputs. Use the existing post-edit
+  generation evidence checks for both Coaching instructions.
+- [Synthetic host and listening cases](evaluation/coaching-first-line.md)
+  cover meaning, length, template reuse and active edits. Live corrections
+  and listening trials remain pending in an authorized test company.

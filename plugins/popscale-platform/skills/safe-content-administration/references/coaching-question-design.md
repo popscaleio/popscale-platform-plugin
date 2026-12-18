@@ -4,6 +4,48 @@ Review proposed/generated Coaching inputs before save/dispatch, including Journe
 Adapt to type, audience, purpose and approved sources; no fixed question count.
 Apply [conversation assessment](conversation-assessment.md) for task/evidence.
 
+## Coach first line
+
+Check Coaching `coach_first_line` during drafting, MCP completion and review.
+Exclude Roleplay customer openings.
+
+- Use one greeting in the exercise language, at most 60 characters.
+  For missing or blank new input, propose “Hej och välkommen!” in Swedish
+  or a natural local equivalent. Supply it where the live schema permits.
+  Preserve valid wording verbatim, including “Hej, kul att du är här!”
+- Count the full line and read for meaning even below 60. Reject topics
+  (“Hej! Nu tränar vi på att boka möten.”), purpose, setup, round counts,
+  instructions, questions and answers. Keep purpose and situation in
+  Coaching context (`coaching_context`), questions in Question
+  (`reference_facts[].question`) and answers in their answer fields.
+  Never truncate.
+- Resolve shared template defects before copying. Check normalized inputs.
+  Read fresh `content_detail` for every exercise and
+  language variant after creation, edits or regeneration and before activation.
+  Recheck meaning and length and compare with each reviewed greeting.
+  Report missing, blank, overlong or invalid lines by exercise name and
+  language. Give the specific reason, actual length if over 60, and a complete
+  short greeting in that language. Preserve valid saved greetings and flag
+  any discrepancy with the reviewed wording.
+  Flag unreadable values as unverified. Keep affected handoff and activation
+  pending until resolved.
+
+Review alone authorizes no writes. For authorized corrections, snapshot
+all inputs, follow [revision and active-edit rules](tool-workflow.md)
+and update only `coach_first_line`. Regenerate both instructions as required below.
+After saving and again after regeneration, verify every other input, including
+`description_public` and `education_text`, remains unchanged. Report drift as incomplete.
+In an authorized test company trial, listen through the first question for
+one greeting and no repeated introduction. Report untested audio separately.
+
+Compare directly or use the packaged `python3 scripts/check_coaching_openings.py`
+from safe-content-administration. Pass a private JSON list via stdin in review
+order. Each expected variant needs
+`reviewed` (semantically approved greeting), `saved` (fresh input fields,
+null for incomplete reads) and, for corrections, `before` (all original inputs).
+Exclude revision metadata and generated instructions. Map one-based findings
+back to names. Empty results verify supplied lengths and equality only.
+
 ## Participant task
 
 Each spoken question needs one primary goal. Sequence independent skills only where the type supports multiple
