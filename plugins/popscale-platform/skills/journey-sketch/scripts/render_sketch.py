@@ -26,6 +26,15 @@ TABLES = {
 }
 SCENARIO_COLUMNS = ("title", "situation", "objection", "practice_focus", "difficulty")
 DIFFICULTIES = ("easy", "medium", "hard")
+COACH_GREETINGS = {
+    "da": "Hej, jeg er din coach.",
+    "en": "Hi, I'm your coach.",
+    "fi": "Hei, olen valmentajasi.",
+    "nb": "Hei, jeg er coachen din.",
+    "nn": "Hei, eg er trenaren din.",
+    "no": "Hei, jeg er coachen din.",
+    "sv": "Hej, jag är din coach.",
+}
 LABELS = {
     "en": {
         "review_label": "Reviewer view", "revision": "Revision", "skip_link": "Skip to content",
@@ -39,6 +48,13 @@ LABELS = {
         "front": "Front", "back": "Back", "name": "Criterion",
         "description": "Description", "max_points": "Max points", "total": "Total",
         "participant_preview": "Participant preview", "starting_line": "Customer’s opening line",
+        "coaching_start_issues": "Coaching conversation starts to review", "first_speaker": "Who starts?",
+        "coach": "Coach", "participant": "Participant", "unclear": "Unclear",
+        "coach_first_line": "Coach’s opening line", "participant_instruction": "How to start",
+        "missing_line": "Coach’s opening line is missing", "unclear_order": "Unclear starting order",
+        "missing_instruction": "Participant’s starting instruction is missing",
+        "conflicting_start": "The reviewed text conflicts with who starts",
+        "suggested_line": "Suggested greeting", "suggest_in_language": "Suggest a short greeting in {language}.",
         "test_dialogues": "Proposed test dialogues", "customer": "Customer",
         "expected_outcome": "Expected customer reaction", "assessment": "What to assess",
         "scenario_matrix": "Scenario matrix", "title": "Scenario", "situation": "Situation",
@@ -57,6 +73,13 @@ LABELS = {
         "front": "Framsida", "back": "Baksida", "name": "Kriterium",
         "description": "Beskrivning", "max_points": "Maxpoäng", "total": "Totalt",
         "participant_preview": "Deltagarvy", "starting_line": "Kundens öppningsreplik",
+        "coaching_start_issues": "Samtalsstarter att granska i Coaching", "first_speaker": "Vem börjar?",
+        "coach": "Coachen", "participant": "Deltagaren", "unclear": "Oklart",
+        "coach_first_line": "Coachens öppningsreplik", "participant_instruction": "Så börjar du",
+        "missing_line": "Coachens öppningsreplik saknas", "unclear_order": "Oklar startordning",
+        "missing_instruction": "Instruktion för deltagarens start saknas",
+        "conflicting_start": "Den granskade texten stämmer inte med vem som börjar",
+        "suggested_line": "Föreslagen hälsning", "suggest_in_language": "Föreslå en kort hälsning på {language}.",
         "test_dialogues": "Föreslagna provsamtal", "customer": "Kund",
         "expected_outcome": "Förväntad kundreaktion", "assessment": "Vad som bedöms",
         "scenario_matrix": "Scenariomatris", "title": "Scenario", "situation": "Situation",
@@ -89,6 +112,53 @@ def positive_integer(value):
     return value
 
 
+def meaningful_start_text(value):
+    return bool(value) and value.strip().casefold() not in {"tbd", "todo", "n/a"} and any(
+        character.isalnum() for character in value
+    )
+
+
+def coaching_start_issue(start):
+    speaker = start.get("first_speaker")
+    line = meaningful_start_text(start.get("coach_first_line"))
+    instruction = meaningful_start_text(start.get("participant_instruction"))
+    if speaker not in ("coach", "participant"):
+        return "unclear_order"
+    if speaker == "coach" and not line:
+        return "missing_line"
+    if (speaker == "participant" and line) or (speaker == "coach" and instruction):
+        return "conflicting_start"
+    if speaker == "participant" and not instruction:
+        return "missing_instruction"
+    return None
+
+
+def coaching_start_issues(plan, labels):
+    tracks_by_item = {}
+    for track in plan["tracks"]:
+        for section in track["sections"]:
+            for item_id in section["item_ids"]:
+                tracks_by_item.setdefault(item_id, []).append(track["title"])
+
+    messages = []
+    for item in plan["items"]:
+        if item["format"] != "coaching_session":
+            continue
+        issue = coaching_start_issue(item.get("coaching_start", {}))
+        if not issue:
+            continue
+        locations = ", ".join(tracks_by_item.get(item["id"], ())) or labels["optional"]
+        message = f'{item["title"]} ({locations}) · {labels[issue]}'
+        if issue == "missing_line":
+            language = item.get("language", plan["language"])
+            greeting = COACH_GREETINGS.get(language.lower().split("-")[0])
+            suggestion = (f'{labels["suggested_line"]} ”{greeting}”' if greeting else
+                          labels["suggest_in_language"].format(language=language))
+            message += f". {suggestion}"
+        messages.append(message)
+    return messages
+
+
 def validate(plan):
     object_fields(plan, ("schema_version", "title", "language", "audience", "method_version",
                          "goals", "items", "tracks"), ("optional_item_ids", "open_questions"))
@@ -101,7 +171,8 @@ def validate(plan):
     items = {}
     for item in entries(plan["items"]):
         object_fields(item, ("id", "format", "title", "minutes", "goal", "fields"),
-                      ("sources", "starting_line", "test_dialogues", "scenarios", *TABLES))
+                      ("sources", "language", "coaching_start", "starting_line",
+                       "test_dialogues", "scenarios", *TABLES))
         item_id = item["id"]
         text(item_id)
         if item_id in items:
@@ -119,6 +190,16 @@ def validate(plan):
                 raise ValueError("Field audience must be learner or author")
         for source in entries(item.get("sources", []), True):
             text(source)
+        if "language" in item:
+            text(item["language"])
+        if "coaching_start" in item:
+            if item["format"] != "coaching_session":
+                raise ValueError("coaching_start belongs to Coaching")
+            start = item["coaching_start"]
+            object_fields(start, (), ("first_speaker", "coach_first_line", "participant_instruction"))
+            for value in start.values():
+                if value is not None and (not isinstance(value, str) or "\x00" in value):
+                    raise ValueError("Coaching start fields must be strings or null")
         if {"starting_line", "test_dialogues", "scenarios"} & item.keys() and item["format"] != "roleplay":
             raise ValueError("Opening lines, test dialogues and scenarios belong to Roleplay")
         if "starting_line" in item:
@@ -255,6 +336,23 @@ def scenario_matrix_html(items, labels):
     )
 
 
+def coaching_start_html(item, labels, participant):
+    start = item.get("coaching_start", {})
+    if participant and coaching_start_issue(start):
+        return ""
+    speaker = start.get("first_speaker")
+    fields = ""
+    if not participant:
+        who = labels[speaker] if speaker in ("coach", "participant") else labels["unclear"]
+        fields = f'<div class="field"><h4>{labels["first_speaker"]}</h4><p>{who}</p></div>'
+    for key in ("coach_first_line", "participant_instruction"):
+        value = start.get(key)
+        if meaningful_start_text(value):
+            language = f' lang="{text(item["language"])}"' if "language" in item else ""
+            fields += f'<div class="field"><h4>{labels[key]}</h4><p{language}>{text(value)}</p></div>'
+    return fields
+
+
 def item_html(item, shared, labels, *, participant=False):
     badge = f' · {labels["shared"]}' if item["id"] in shared else ""
     fields = "".join(
@@ -265,6 +363,8 @@ def item_html(item, shared, labels, *, participant=False):
     if "starting_line" in item:
         fields += (f'<div class="field"><h4>{labels["starting_line"]}</h4>'
                    f'<p>{text(item["starting_line"])}</p></div>')
+    if item["format"] == "coaching_session":
+        fields = coaching_start_html(item, labels, participant) + fields
     if not participant:
         tables = "".join(table_html(key, item[key], labels) for key in TABLES if key in item)
         sources = f'<h4>{labels["sources"]}</h4>{list_html(item["sources"])}' if item.get("sources") else ""
@@ -306,6 +406,9 @@ def render(plan, template, *, participant=False):
         overview = f'<section class="overview"><h2>{labels["goals"]}</h2>{list_html(plan["goals"])}'
         if plan.get("open_questions"):
             overview += f'<h2>{labels["open_questions"]}</h2>{list_html(plan["open_questions"])}'
+        issues = coaching_start_issues(plan, labels)
+        if issues:
+            overview += f'<h2>{labels["coaching_start_issues"]}</h2>{list_html(issues)}'
         matrix = scenario_matrix_html(items, labels)
         if matrix:
             overview += f'<p><a href="#scenario-matrix">{labels["scenario_matrix"]}</a></p>'
@@ -365,6 +468,10 @@ def main():
         if args.command == "verify":
             if args.approved_version != revision or args.preview.read_bytes() != output:
                 raise ValueError("The plan or reviewer preview differs from the approved version")
+            labels = LABELS.get(plan["language"].lower().split("-")[0], LABELS["en"])
+            issues = coaching_start_issues(plan, labels)
+            if issues:
+                raise ValueError("\n".join(issues))
         else:
             args.preview.write_bytes(output)
     except (OSError, ValueError) as error:

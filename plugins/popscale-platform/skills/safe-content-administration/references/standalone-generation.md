@@ -15,10 +15,9 @@ or Journey payloads.
 | `coaching_session` | `name`, `coaching_session_type`, `session_description`, `coaching_context`, nonempty eligible `knowledge_asset_ids`; use structured `reference_facts` with `question`, `answer`, `max_points`, and requested `output_language` |
 | `flashcard_deck` | `name`, company numeric `source_language`, `source_text` or eligible `knowledge_asset_ids`, explicit requested `number_of_cards`; `target_languages` are company language IDs |
 
-Apply Coaching [question design](coaching-question-design.md), including numeric
-`round_limit` and learner/assessment separation. Verify normalized count, language
-and sources before start. Correct argument errors once; repeated opaque rejection
-blocks that operation, not permission to guess another route.
+Apply [Coaching review](coaching-question-design.md) to proposed and normalized
+inputs before start, including `coach_first_line`, `round_limit`, language and
+sources. Correct argument errors once; repeated opaque rejection blocks dispatch.
 
 ## Follow the accepted job
 
