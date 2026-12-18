@@ -2,6 +2,16 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
+## Unreleased
+
+- Review Scenario description and Education text separately for Coaching and
+  Roleplay. The Journey sketch lists missing, placeholder, repeated and
+  intentionally omitted texts by exercise and track. Compare both saved
+  participant texts before handing over a Journey or a standalone exercise.
+- Report the origin and review status of both Roleplay texts. Check saved
+  wording against each customer profile, quote scope or disclosure findings,
+  and verify assessment freshness and preservation of profiles and scoring.
+
 ## [1.6.13] - 2026-12-08
 
 - Create private HTML Journey sketches in file-capable hosts. Review a versioned

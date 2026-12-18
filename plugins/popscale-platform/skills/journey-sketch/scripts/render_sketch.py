@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import unicodedata
 from base64 import b64encode
 from html import escape
 from pathlib import Path
@@ -26,6 +28,23 @@ TABLES = {
 }
 SCENARIO_COLUMNS = ("title", "situation", "objection", "practice_focus", "difficulty")
 DIFFICULTIES = ("easy", "medium", "hard")
+PARTICIPANT_FORMATS = ("coaching_session", "roleplay")
+PARTICIPANT_FIELDS = {
+    "description_public": "Scenario description",
+    "education_text": "Education text",
+}
+LEGACY_PARTICIPANT_FIELDS = {
+    "scenario description": "description_public",
+    "scenariobeskrivning": "description_public",
+    "education text": "education_text",
+    "förberedelsetext": "education_text",
+}
+OMISSION_REASON = "education_text_omission_reason"
+PLACEHOLDER = re.compile(
+    r"\{\{[^}]*\}\}|\[(?:insert|enter|add|fyll i|lägg till)\b[^\]]*\]"
+    r"|\b(?:todo|tbd|lorem ipsum)\b",
+    re.IGNORECASE,
+)
 LABELS = {
     "en": {
         "review_label": "Reviewer view", "revision": "Revision", "skip_link": "Skip to content",
@@ -39,6 +58,15 @@ LABELS = {
         "front": "Front", "back": "Back", "name": "Criterion",
         "description": "Description", "max_points": "Max points", "total": "Total",
         "participant_preview": "Participant preview", "starting_line": "Customer’s opening line",
+        "participant_task": "Your task", "preparation": "Preparation",
+        "participant_review": "Participant text review",
+        "description_missing": "Scenario description is missing",
+        "preparation_missing": "Preparation text is missing",
+        "description_placeholder": "Scenario description contains a placeholder",
+        "preparation_placeholder": "Preparation text contains a placeholder",
+        "preparation_repeated": "Preparation text repeats the description",
+        "preparation_omitted": "Preparation text intentionally omitted",
+        "preparation_conflict": "Preparation text and an omission reason are both present",
         "test_dialogues": "Proposed test dialogues", "customer": "Customer",
         "expected_outcome": "Expected customer reaction", "assessment": "What to assess",
         "scenario_matrix": "Scenario matrix", "title": "Scenario", "situation": "Situation",
@@ -57,6 +85,15 @@ LABELS = {
         "front": "Framsida", "back": "Baksida", "name": "Kriterium",
         "description": "Beskrivning", "max_points": "Maxpoäng", "total": "Totalt",
         "participant_preview": "Deltagarvy", "starting_line": "Kundens öppningsreplik",
+        "participant_task": "Din uppgift", "preparation": "Förberedelse",
+        "participant_review": "Granskning av deltagartexter",
+        "description_missing": "Scenariobeskrivning saknas",
+        "preparation_missing": "Förberedelsetext saknas",
+        "description_placeholder": "Scenariobeskrivningen innehåller en platshållare",
+        "preparation_placeholder": "Förberedelsetexten innehåller en platshållare",
+        "preparation_repeated": "Förberedelsetexten upprepar beskrivningen",
+        "preparation_omitted": "Förberedelsetext har avsiktligt utelämnats",
+        "preparation_conflict": "Både förberedelsetext och skäl för utelämning finns",
         "test_dialogues": "Föreslagna provsamtal", "customer": "Kund",
         "expected_outcome": "Förväntad kundreaktion", "assessment": "Vad som bedöms",
         "scenario_matrix": "Scenariomatris", "title": "Scenario", "situation": "Situation",
@@ -89,6 +126,75 @@ def positive_integer(value):
     return value
 
 
+def validate_participant_texts(values, *, saved=False):
+    optional = () if saved else (*PARTICIPANT_FIELDS, OMISSION_REASON)
+    object_fields(values, PARTICIPANT_FIELDS if saved else (), optional)
+    for value in values.values():
+        if value is not None and (not isinstance(value, str) or "\x00" in value):
+            raise ValueError("Participant texts must be plain strings or null")
+
+
+def review_words(value):
+    normalized = unicodedata.normalize("NFKC", value or "").casefold()
+    return " ".join(re.findall(r"[^\W_]+", normalized))
+
+
+def legacy_participant_field(field):
+    if field["audience"] == "learner":
+        return LEGACY_PARTICIPANT_FIELDS.get(review_words(field["label"]))
+    return None
+
+
+def item_participant_texts(item):
+    if "participant_texts" in item:
+        return item["participant_texts"]
+    values = {}
+    for field in PARTICIPANT_FIELDS:
+        candidates = [entry["text"] for entry in item["fields"] if legacy_participant_field(entry) == field]
+        if len(candidates) == 1:
+            values[field] = candidates[0]
+    return values
+
+
+def is_placeholder(value):
+    return (
+        review_words(value) in {"", "na", "n a", "tbc", "pending", "fyll i här",
+                                "insert text here", "kommer senare", "to be added",
+                                "placeholder", "platshållare", "scenario description",
+                                "education text", "scenariobeskrivning", "förberedelsetext"}
+        or PLACEHOLDER.search(value) is not None
+    )
+
+
+def participant_text_status(values):
+    findings = {}
+    for field, kind in (("description_public", "description"), ("education_text", "preparation")):
+        value = values.get(field) or ""
+        if not value.strip():
+            findings[field] = f"{kind}_missing"
+        elif is_placeholder(value):
+            findings[field] = f"{kind}_placeholder"
+    reason = (values.get(OMISSION_REASON) or "").strip()
+    if reason and not is_placeholder(reason):
+        findings["education_text"] = (
+            "preparation_omitted" if findings.get("education_text") == "preparation_missing"
+            else "preparation_conflict"
+        )
+    if not findings and review_words(values["description_public"]) == review_words(values["education_text"]):
+        findings["education_text"] = "preparation_repeated"
+    return findings
+
+
+def compare_saved_texts(reviewed, saved):
+    validate_participant_texts(saved, saved=True)
+    status = {}
+    for field in PARTICIPANT_FIELDS:
+        expected = (reviewed.get(field) or "").replace("\r\n", "\n")
+        observed = (saved[field] or "").replace("\r\n", "\n")
+        status[field] = expected == observed or (not expected.strip() and not observed.strip())
+    return status
+
+
 def validate(plan):
     object_fields(plan, ("schema_version", "title", "language", "audience", "method_version",
                          "goals", "items", "tracks"), ("optional_item_ids", "open_questions"))
@@ -101,7 +207,7 @@ def validate(plan):
     items = {}
     for item in entries(plan["items"]):
         object_fields(item, ("id", "format", "title", "minutes", "goal", "fields"),
-                      ("sources", "starting_line", "test_dialogues", "scenarios", *TABLES))
+                      ("sources", "starting_line", "test_dialogues", "scenarios", "participant_texts", *TABLES))
         item_id = item["id"]
         text(item_id)
         if item_id in items:
@@ -111,7 +217,11 @@ def validate(plan):
         text(item["title"])
         text(item["goal"])
         positive_integer(item["minutes"])
-        for field in entries(item["fields"]):
+        if "participant_texts" in item:
+            if item["format"] not in PARTICIPANT_FORMATS:
+                raise ValueError("Participant texts belong to Coaching or Roleplay")
+            validate_participant_texts(item["participant_texts"])
+        for field in entries(item["fields"], "participant_texts" in item):
             object_fields(field, ("label", "text", "audience"))
             text(field["label"])
             text(field["text"])
@@ -255,13 +365,67 @@ def scenario_matrix_html(items, labels):
     )
 
 
+def participant_texts_html(values, labels, *, participant):
+    if participant:
+        description = values.get("description_public") or ""
+        education = values.get("education_text") or ""
+        task = (f'<div class="field"><h4>{labels["participant_task"]}</h4><p>{text(description)}</p></div>'
+                if description.strip() else "")
+        preparation = (
+            f'<details class="field preparation"><summary>{labels["preparation"]}</summary>'
+            f'<div class="body"><p>{text(education)}</p></div></details>' if education.strip() else ""
+        )
+        return task + preparation
+
+    fields = []
+    for field, label in PARTICIPANT_FIELDS.items():
+        value = values.get(field) or ""
+        body = f"<p>{text(value)}</p>" if value.strip() else ""
+        if field == "education_text" and (values.get(OMISSION_REASON) or "").strip():
+            body += f"<p>{text(values[OMISSION_REASON])}</p>"
+        fields.append(f'<div class="field"><h4>{label}</h4>{body}</div>')
+    return "".join(fields)
+
+
+def participant_review_html(plan, items, findings, labels):
+    if not findings:
+        return ""
+    placements = {item_id: [] for item_id in findings}
+    for track in plan["tracks"]:
+        for section in track["sections"]:
+            for item_id in section["item_ids"]:
+                if item_id in placements:
+                    placements[item_id].append(text(track["title"]))
+    rows = []
+    for item_id, statuses in findings.items():
+        tracks = ", ".join(placements[item_id]) or labels["optional"]
+        messages = " · ".join(labels[status] for status in statuses.values())
+        rows.append(
+            f'<li><strong>{messages}</strong> · {text(items[item_id]["title"])} · {tracks}</li>'
+        )
+    return (
+        f'<section class="overview"><h2>{labels["participant_review"]}</h2><ul>'
+        f'{"".join(rows)}</ul></section>'
+    )
+
+
 def item_html(item, shared, labels, *, participant=False):
     badge = f' · {labels["shared"]}' if item["id"] in shared else ""
+    is_conversation = item["format"] in PARTICIPANT_FORMATS
+    participant_texts = item_participant_texts(item) if is_conversation else {}
+    generic_fields = []
+    for field in item["fields"]:
+        legacy = legacy_participant_field(field) if is_conversation else None
+        if legacy and (participant or ("participant_texts" not in item and legacy in participant_texts)):
+            continue
+        if not participant or field["audience"] == "learner":
+            generic_fields.append(field)
     fields = "".join(
         f'<div class="field"><h4>{text(field["label"])} <span>· {labels[field["audience"]]}</span></h4>'
-        f'<p>{text(field["text"])}</p></div>' for field in item["fields"]
-        if not participant or field["audience"] == "learner"
+        f'<p>{text(field["text"])}</p></div>' for field in generic_fields
     )
+    if is_conversation:
+        fields = participant_texts_html(participant_texts, labels, participant=participant) + fields
     if "starting_line" in item:
         fields += (f'<div class="field"><h4>{labels["starting_line"]}</h4>'
                    f'<p>{text(item["starting_line"])}</p></div>')
@@ -310,6 +474,13 @@ def render(plan, template, *, participant=False):
         if matrix:
             overview += f'<p><a href="#scenario-matrix">{labels["scenario_matrix"]}</a></p>'
         overview += "</section>"
+        findings = {}
+        for item_id, item in items.items():
+            if item["format"] in PARTICIPANT_FORMATS:
+                status = participant_text_status(item_participant_texts(item))
+                if status:
+                    findings[item_id] = status
+        overview += participant_review_html(plan, items, findings, labels)
     controls = ""
     if len(plan["tracks"]) > 1:
         options = "".join(f'<option value="{i}">{text(track["title"])}</option>'
@@ -348,6 +519,9 @@ def render(plan, template, *, participant=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    check = commands.add_parser("check-participant-texts")
+    check.add_argument("reviewed", type=Path)
+    check.add_argument("--saved", type=Path)
     for name in ("render", "render-participant", "verify"):
         command = commands.add_parser(name)
         command.add_argument("plan", type=Path)
@@ -356,6 +530,19 @@ def main():
             command.add_argument("approved_version")
     args = parser.parse_args()
     try:
+        if args.command == "check-participant-texts":
+            reviewed = json.loads(args.reviewed.read_text(encoding="utf-8"))
+            validate_participant_texts(reviewed)
+            findings = participant_text_status(reviewed)
+            matches = None
+            if args.saved is not None:
+                saved = json.loads(args.saved.read_text(encoding="utf-8"))
+                matches = compare_saved_texts(reviewed, saved)
+            print(json.dumps({"findings": findings, "saved_matches": matches}))
+            return int(
+                any(status != "preparation_omitted" for status in findings.values())
+                or (matches is not None and not all(matches.values()))
+            )
         if args.plan.resolve() == args.preview.resolve():
             raise ValueError("Choose different paths for the plan and the preview")
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
@@ -374,4 +561,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

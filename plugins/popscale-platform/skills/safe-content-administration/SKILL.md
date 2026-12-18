@@ -34,9 +34,8 @@ for Journey context, duplicate names and internal identifiers.
    For Coaching input authoring or review, apply
    [question design](references/coaching-question-design.md): one primary goal,
    type-appropriate progression, aligned answers and preserved total score.
-   Apply [conversation assessment](references/conversation-assessment.md) for
-   Roleplay/Coaching design and review, including participant information and
-   the linked Roleplay audience map before writing or correcting fields.
+   Apply [conversation assessment](references/conversation-assessment.md) to
+   proposed and saved Roleplay/Coaching, with readback per Roleplay profile.
    Before authoring new or rewritten input, fetch the matching writing guide
    from `popscale-docs` as described in the routing skill's "Before authoring"
    step (`/content/writing-good-input/` and format-specific guides). Apply shared
@@ -100,7 +99,7 @@ for Journey context, duplicate names and internal identifiers.
    Stop affected input corrections when safe regeneration is unavailable;
    continue independent authorized work under the shared local-blocker rule.
 9. Before publication, repeat the conversation-assessment review for affected
-   Roleplay/Coaching content; report unresolved gaps.
+   Roleplay/Coaching. Unresolved participant-text or assessment findings block handoff.
    Review the root against the public checklists: fetch
    `/journeys/review-before-activation/` and `/content/language-in-exercises/`
    from `popscale-docs` (see the routing skill's "Before authoring" step) and
@@ -117,7 +116,9 @@ for Journey context, duplicate names and internal identifiers.
 10. Follow [generation-verification.md](references/generation-verification.md)
     before generation claims, using the evidence checker when available. Read
     visible saved output and source use; verify redacted instructions through
-    metadata only. Report content names, draft/publication status, generation,
+    metadata only. Complete participant-text readback after creation or
+    regeneration and before reporting Coaching/Roleplay ready.
+    Report content names, draft/publication status, generation,
     freshness, provenance and concrete remaining review needs separately.
     Never invent links, fields, completion, permissions or hidden output text.
 

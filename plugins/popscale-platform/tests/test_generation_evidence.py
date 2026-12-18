@@ -107,6 +107,38 @@ class GenerationEvidenceTests(unittest.TestCase):
         self.assertEqual(report["artifacts"][1]["workflow_status"], "not_generation_only")
         self.assertFalse(report["can_report_requested_generation_complete"])
 
+    def test_roleplay_description_correction_keeps_each_artifacts_evidence_separate(self):
+        instruction = "evaluation_instructions"
+        data = self.protected_sample("roleplay", instruction)
+        data["step_results"][0]["steps"][0]["step_key"] = instruction
+        data["requested_artifacts"] = ["description", "education_text", instruction]
+        assessment, description, education = data["freshness"]["artifacts"]
+        assessment["status"] = "source_changed"
+        description.update(status="output_edited", output_modified=True)
+
+        report = verifier.verify(data)
+        rows = {row["key"]: row for row in report["artifacts"]}
+        self.assertEqual(rows["description"]["provenance"], "platform_generated_but_edited")
+        self.assertEqual(rows["education_text"]["provenance"], "platform_generated")
+        self.assertEqual(rows[instruction]["workflow_status"], "regeneration_required")
+        self.assertFalse(report["can_report_requested_generation_complete"])
+
+        assessment.update(status="current", generated_at="2026-01-01T12:05:00Z",
+                          generation_request_id=11, generation_step_id=4)
+        data["requests"].append(
+            {"id": 11, "status": "completed", "target_object_id": 1, "step_count": 1})
+        data["step_results"].append({"request_id": 11, "steps": [
+            {"id": 4, "step_key": instruction, "status": "completed"},
+        ]})
+
+        refreshed = verifier.verify(data)
+        rows = {row["key"]: row for row in refreshed["artifacts"]}
+        self.assertEqual(rows["description"]["provenance"], "platform_generated_but_edited")
+        self.assertEqual(rows["education_text"]["provenance"], "platform_generated")
+        self.assertEqual(rows[instruction]["workflow_status"], "verified_generation_metadata")
+        self.assertEqual(rows[instruction]["generation_request_id"], 11)
+        self.assertFalse(refreshed["can_report_requested_generation_complete"])
+
     def test_manually_edited_episode_script_is_a_workflow_failure(self):
         data = sample()
         data["freshness"]["artifacts"][0].update(status="output_edited", output_modified=True)
