@@ -283,6 +283,12 @@ A stale candidate or changed selected Journey requires fresh review. Selecting
 nine leaves the original in use. Archive is a separate lifecycle review.
 Permanent deletion requires explicit intent and its own confirmation.
 
+When a Journey uses the original twice and the request covers only one
+placement, check its structure and keep that Journey out of the bulk action.
+Use lifecycle schemas with the Episode and command IDs, adding
+`confirm_permanent_delete` for permanent deletion. Use the manual-write
+checker on field-bearing content writes.
+
 ## Flashcard granular edit and language refresh
 
 Prompt: “Change only card 4's answer, then refresh its German translation.”

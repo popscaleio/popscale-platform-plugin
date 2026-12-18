@@ -25,8 +25,8 @@ to user-facing names, duplicates and identifiers.
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
    For Coaching input authoring or review, apply
-   [question design](references/coaching-question-design.md): one primary goal,
-   type-appropriate progression, aligned answers and preserved total score.
+   [question and start review](references/coaching-question-design.md) before
+   creating, including manual drafts, and after reading back the saved draft.
    Apply [conversation assessment](references/conversation-assessment.md) for
    Roleplay/Coaching design and review, including participant information and
    the linked Roleplay audience map before writing or correcting fields.
@@ -37,9 +37,9 @@ to user-facing names, duplicates and identifiers.
 4. Record root `revision`, status, editable fields, component type and requested
    delta. Make a focused mutation. Check customer behavior contradictions and
    enrolled Journey structure in [content-format-map.md](references/content-format-map.md).
-   Exclude generation-only outputs from every payload. Run `--check-manual-write`
-   when local Python is available.
-5. Pass the current `revision` as `expected_revision` for protected writes.
+   Exclude generation-only outputs. Run `--check-manual-write` on root or
+   component create/update payloads with `fields` when Python is available.
+5. Pass the current `revision` when the schema exposes `expected_revision`.
    Refresh after writes and reconcile the requested delta after conflicts.
 6. For an active-content edit through a tool whose live schema exposes
    `confirm_active_edit`, disclose learner impact and reuse covering intent.
@@ -48,13 +48,11 @@ to user-facing names, duplicates and identifiers.
    unrelated regeneration, reassignment, or publication. For Coaching input
    changes, include mandatory regeneration of both instruction outputs in the
    operation from the start; reuse authorization that already covers it.
-7. Before deleting, reordering, replacing department assignments, or archiving,
-   inspect `get_content_usage`. Use the dedicated confirmation required by the
-   tool and describe any learner or journey impact. If usage details are
-   truncated, retry once with `limit` large enough for the returned Journey and
-   department counts, capped at the server maximum of 100. If the retry remains
-   truncated, report the totals and stop when the decision requires exact
-   dependency details. This tool cannot be filtered, offset, or paged.
+7. Check usage and describe learner and Journey impact before deletion, reorder,
+   department reassignment or archive. Retry truncated `get_content_usage`
+   once, up to the server maximum of 100. If the retry remains truncated,
+   stop when exact details are required. Follow the
+   [tool workflow](references/tool-workflow.md) for Episode dependency checks.
 8. Before creating a new exercise, run the shared
    [company asset preflight](references/company-asset-preflight.md) for the target
    format: required gaps block affected operations; recommended gaps warn.

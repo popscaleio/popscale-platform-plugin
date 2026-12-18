@@ -38,10 +38,10 @@ stop when exact details are required.
 | `set_content_departments` | Replace the complete company department assignment set | `content:read`, `content:write` |
 | `archive_company_content` | Move supported content to its non-destructive inactive/archive state | `content:read`, `content:write` |
 
-Every protected mutation uses the latest root `revision` as
-`expected_revision`. Refresh root detail after success. Active-content edits
+Use the latest root `revision` where the schema exposes `expected_revision`.
+Refresh root detail after success. Active-content edits
 require `confirm_active_edit=true` only on tools whose live schema exposes that
-field, when the exact active edit is authorized. Deletion requires
+field, when the exact active edit is authorized. Component deletion requires
 `confirm_delete=true`. `archive_company_content` does not accept
 `confirm_active_edit`; it requires `confirm_archive=true` and may require
 `confirm_learner_impact=true` with authorized learner impact and any required
@@ -70,15 +70,19 @@ Show language, duration, script revision and protected listening links, then use
 the user's exact candidate. Explain stale reasons. Use `episode_select_audio`
 for standalone selection or separately authorized overwrites.
 
-Prepare `journey_replace_episode_bulk` for the intended Journeys and offer
-`review_url`. The user chooses rows and approves and applies together in Popscale.
+Read `journey_structure_get` for each proposed Journey. Use
+`journey_replace_episode_bulk` only when every current placement of the original
+in each proposed Journey is in scope. For fewer placements, offer a supported
+targeted edit. Show the returned `review_url` so the user can choose Journeys
+and apply the selection with one approval in Popscale.
 Read `product_action_get` for committed rows and `episode_dependencies` for
 remaining links. Refresh superseded proposals. With no bulk review available,
 ask before making separate Journey edits.
 
-Use `episode_archive` only when requested and dependencies permit it.
-`episode_delete` requires separate permanent deletion intent,
-`confirm_permanent_delete: true`, and its own human review.
+Check `episode_dependencies` before lifecycle actions. `episode_archive` takes
+`episode_id` and `command_id`. `episode_delete` also requires explicit permanent
+deletion intent and `confirm_permanent_delete: true`. Each uses its own review
+and server-owned revision. Execute the approved action and verify its receipt.
 
 ## Dependency changes and generation-only outputs
 

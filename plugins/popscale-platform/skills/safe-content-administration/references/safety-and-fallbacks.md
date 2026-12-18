@@ -30,9 +30,10 @@ input edits; no demotion, cloning or reassignment workaround. Show blockers.
 
 Disclose active learner impact; use `confirm_active_edit` only where exposed.
 Delete, reorder, reassignment, archive, generation and publication need covering
-intent and platform approvals, not repeated chat questions. Archive uses
+intent and platform approvals, not repeated chat questions. `archive_company_content` uses
 `confirm_archive` and server-required `confirm_learner_impact`, never
-`confirm_active_edit`.
+`confirm_active_edit`. Follow the [dedicated Episode workflow](tool-workflow.md#episode-replacement)
+for Episode archive and deletion.
 
 For affected protected outputs, check capabilities/freshness and regenerate through
 the platform. No `confirm_generated_output_override` or manual repair. Report
