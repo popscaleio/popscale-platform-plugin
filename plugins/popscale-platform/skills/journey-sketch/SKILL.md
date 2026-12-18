@@ -20,6 +20,8 @@ only product terms.
    Use stable item IDs, reuse shared items across tracks and keep free practice
    outside track sections when it should have no Journey effect. Preserve the
    user's counts, duration, language, questions, answers, scores and source choices.
+   Record who starts each Coaching conversation and its exact opening or
+   participant action. Use [Coaching review](../safe-content-administration/references/coaching-question-design.md#conversation-start).
    Use the appropriate published writing guides for each format.
 2. Produce the two local views from the skill directory or use absolute paths.
    Run `python3 scripts/render_sketch.py render PLAN.json REVIEW.html` for the
@@ -28,12 +30,12 @@ only product terms.
    matrix to compare situations, objections, practice focus and difficulty.
    Run `python3 scripts/render_sketch.py render-participant PLAN.json PARTICIPANT.html`
    for the pre-exercise participant preview. Deliver both links with the
-   reviewer revision. For Coaching and Roleplay, use `participant_texts` and
-   review its findings by exercise and track. Apply the shared
-   [participant-text checks](../safe-content-administration/references/conversation-assessment.md#participant-information).
-   The participant file contains participant-facing text and the Roleplay
-   opening line. Check that the task
-   gives the participant a fair opportunity to discover the customer's needs.
+    reviewer revision. Use `participant_texts` for Coaching and Roleplay and
+    review findings by exercise and track. Apply the shared
+    [participant-text checks](../safe-content-administration/references/conversation-assessment.md#participant-information).
+    The participant file shows participant-facing text, Roleplay openings and
+    the reviewed Coaching start. Check that Roleplay tasks let the participant
+    discover the customer's needs.
    Keep the reviewer file and plan with authorized reviewers. Render both
    again on feedback. Without local file execution, offer labeled chat previews.
    Where useful, add short Roleplay test dialogues that exercise likely
@@ -53,8 +55,9 @@ only product terms.
 1. Verify the approved pair with
    `python3 scripts/render_sketch.py verify PLAN.json REVIEW.html APPROVED_VERSION`.
    Perform this check before the first write or generation call. Verification
-   checks the files; the user's message supplies authorization. If a checked
-   file differs, show the regenerated sketch and obtain approval of that revision.
+   checks the files and flags unresolved Coaching starts. The user's message
+   supplies authorization. Resolve findings, show any regenerated sketch and
+   obtain approval of the new revision.
 2. Follow [safe Journey creation](../safe-journey-creation/SKILL.md) with the
    OAuth-selected company, eligible sources and live tooling. Translate the
    reviewed plan into supported overview and per-item inputs, then read back

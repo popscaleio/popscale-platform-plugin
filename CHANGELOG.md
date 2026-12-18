@@ -2,8 +2,12 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
-## Unreleased
+## [Unreleased]
 
+- Review who starts a Coaching exercise and preview the exact coach greeting
+  or the participant's first action. Flag missing or unclear starts before
+  handoff, show affected Journey tracks, and compare the saved draft against
+  the reviewed start, questions, answers and scoring.
 - Review Scenario description and Education text separately for Coaching and
   Roleplay. The Journey sketch lists missing, placeholder, repeated and
   intentionally omitted texts by exercise and track. Compare both saved

@@ -32,8 +32,8 @@ for Journey context, duplicate names and internal identifiers.
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
    For Coaching input authoring or review, apply
-   [question design](references/coaching-question-design.md): one primary goal,
-   type-appropriate progression, aligned answers and preserved total score.
+   [question and start review](references/coaching-question-design.md) before
+   creating, including manual drafts, and after reading back the saved draft.
    Apply [conversation assessment](references/conversation-assessment.md) to
    proposed and saved Roleplay/Coaching, with readback per Roleplay profile.
    Before authoring new or rewritten input, fetch the matching writing guide

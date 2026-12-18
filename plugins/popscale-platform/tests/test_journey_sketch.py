@@ -34,6 +34,7 @@ def item(key, kind, minutes):
 def plan_fixture():
     intro = item("intro", "episode", 4)
     guide = item("guide", "coaching_session", 3)
+    guide["coaching_start"] = {"first_speaker": "coach", "coach_first_line": "Hej, jag är din coach!"}
     guide["reference_facts"] = [
         {"question": "When does the library open?", "answer": "At ten.", "max_points": 5},
         {"question": "What could you ask first?", "answer": "When can you visit?", "max_points": 3},
@@ -112,7 +113,7 @@ class JourneySketchTests(unittest.TestCase):
         revision, review = sketch.render(self.plan, self.template)
         _, participant = sketch.render(self.plan, self.template, participant=True)
         for value in ("Deltagarvy", "Task", "Ask when the visitor can come.",
-                      "Could you help me arrange a visit?",
+                      "Could you help me arrange a visit?", "Hej, jag är din coach!",
                       '<h4>Din uppgift</h4><p>Help a library visitor plan their first visit.',
                       '<summary>Förberedelse</summary>',
                       "Start with an open question about what they want to do."):
@@ -220,6 +221,76 @@ class JourneySketchTests(unittest.TestCase):
             self.assertEqual(check(saved).returncode, 0)
             self.assertEqual(check({**saved, "education_text": "Unexpected preparation."}).returncode, 1)
 
+    def test_participant_first_keeps_empty_coach_line_and_shows_action(self):
+        guide = self.plan["items"][1]
+        original_revision, _ = sketch.render(self.plan, self.template)
+        questions = copy.deepcopy(guide["reference_facts"])
+        instruction = "Börja med att berätta hur du tar emot en besökare."
+        guide["coaching_start"] = {
+            "first_speaker": "participant", "coach_first_line": "",
+            "participant_instruction": instruction,
+        }
+        revision, review = sketch.render(self.plan, self.template)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        self.assertNotEqual(revision, original_revision)
+        self.assertEqual(guide["reference_facts"], questions)
+        self.assertIn('<h4>Vem börjar?</h4><p>Deltagaren</p>', review)
+        self.assertIn(f'<h4>Så börjar du</h4><p>{instruction}</p>', participant)
+        self.assertNotIn("Coachens öppningsreplik", participant)
+        self.assertNotIn("Samtalsstarter att granska", review)
+        self.assertIn('<td class="points">8</td></tr></tfoot>', review)
+
+    def test_missing_and_conflicting_coaching_starts_are_distinct(self):
+        cases = (
+            ({"first_speaker": "coach"}, "Coachens öppningsreplik saknas"),
+            ({"first_speaker": "coach", "coach_first_line": None}, "Coachens öppningsreplik saknas"),
+            ({"first_speaker": "coach", "coach_first_line": " \t– "}, "Coachens öppningsreplik saknas"),
+            ({"first_speaker": "coach", "coach_first_line": "TBD"}, "Coachens öppningsreplik saknas"),
+            ({}, "Oklar startordning"),
+            ({"coach_first_line": "Hej!"}, "Oklar startordning"),
+            ({"first_speaker": "participant"}, "Instruktion för deltagarens start saknas"),
+            ({"first_speaker": "participant", "coach_first_line": "Hej!"},
+             "Den granskade texten stämmer inte med vem som börjar"),
+        )
+        for start, message in cases:
+            with self.subTest(start=start):
+                self.plan["items"][1]["coaching_start"] = start
+                _, review = sketch.render(self.plan, self.template)
+                _, participant = sketch.render(self.plan, self.template, participant=True)
+                self.assertIn(f"Exercise guide (Track North) · {message}", review)
+                self.assertNotIn(message, participant)
+                self.assertNotIn("Hej!", participant)
+
+    def test_identifies_regional_variant_and_lists_all_tracks_for_shared_start(self):
+        self.plan["tracks"] = []
+        for index in range(10):
+            regional = item(f"region-{index}", "coaching_session", 2)
+            regional["title"] = f"Library orientation {index}"
+            regional["language"] = "fi-FI"
+            regional["coaching_start"] = {
+                "first_speaker": "coach",
+                "coach_first_line": "–" if index == 6 else "Hei, tervetuloa!",
+            }
+            self.plan["items"].append(regional)
+            self.plan["tracks"].append({
+                "title": f"Region {index}",
+                "sections": [{"title": "Practice", "item_ids": [
+                    "intro", "guide", "deck", "call", regional["id"],
+                ]}],
+            })
+        _, review = sketch.render(self.plan, self.template)
+        self.assertEqual(review.count("Coachens öppningsreplik saknas"), 1)
+        self.assertIn("Library orientation 6 (Region 6) · Coachens öppningsreplik saknas", review)
+        self.assertIn("Hei, olen valmentajasi.", review)
+        _, participant = sketch.render(self.plan, self.template, participant=True)
+        self.assertIn('<p lang="fi-FI">Hei, tervetuloa!</p>', participant)
+        self.assertNotIn("Hei, olen valmentajasi.", participant)
+        del self.plan["items"][1]["coaching_start"]
+        _, review = sketch.render(self.plan, self.template)
+        self.assertEqual(review.count("Oklar startordning"), 1)
+        tracks = ", ".join(f"Region {index}" for index in range(10))
+        self.assertIn(f"Exercise guide ({tracks}) · Oklar startordning", review)
+
     def test_test_dialogues_affect_revision_and_validate_roles(self):
         revision, review = sketch.render(self.plan, self.template)
         self.assertIn("Föreslagna provsamtal", review)
@@ -314,6 +385,23 @@ class JourneySketchTests(unittest.TestCase):
             self.assertNotEqual(command("verify", revision, target=participant).returncode, 0)
             preview.write_bytes(preview.read_bytes() + b"\n")
             self.assertNotEqual(command("verify", revision).returncode, 0)
+
+            guide = self.plan["items"][1]
+            guide["coaching_start"]["coach_first_line"] = "–"
+            plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
+            result = command("render")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            blocked = command("verify", result.stdout.strip())
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("Exercise guide (Track North) · Coachens öppningsreplik saknas", blocked.stderr)
+
+            guide["coaching_start"] = {
+                "first_speaker": "participant", "participant_instruction": "Säg hej först.",
+            }
+            plan_path.write_text(json.dumps(self.plan), encoding="utf-8")
+            result = command("render")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(command("verify", result.stdout.strip()).returncode, 0)
 
 
 if __name__ == "__main__":
