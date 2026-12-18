@@ -65,7 +65,8 @@ available before `content_update`; a failed guard prevents the call.
 
 ## Episode replacement
 
-Discover live tools. Read `episode_dependencies` and `episode_audio_candidates`.
+Read `episode_dependencies` for both Episodes before changing audio. Show any
+impact on other Journeys. Read `episode_audio_candidates`.
 Show language, duration, script revision and protected listening links, then use
 the user's exact candidate. Explain stale reasons. Use `episode_select_audio`
 for standalone selection or separately authorized overwrites.
@@ -73,7 +74,8 @@ for standalone selection or separately authorized overwrites.
 Read `journey_structure_get` for each proposed Journey. Use
 `journey_replace_episode_bulk` only when every current placement of the original
 in each proposed Journey is in scope. For fewer placements, offer a supported
-targeted edit. Show the returned `review_url` so the user can choose Journeys
+targeted edit. Review up to 50 Journeys per action. Agree on a smaller selection
+or separate reviews for larger requests. Offer `review_url` to choose Journeys
 and apply the selection with one approval in Popscale.
 Read `product_action_get` for committed rows and `episode_dependencies` for
 remaining links. Refresh superseded proposals. With no bulk review available,
