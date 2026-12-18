@@ -8,13 +8,10 @@ description: Create or revise a Popscale learning journey from approved company 
 Create Popscale journeys through the `popscale-platform` MCP while keeping the
 authenticated company, server validation, and human approval authoritative.
 
-Read the shared [product action contract](../route-popscale-requests/references/product-actions.md) before any
-mutation. Stable command identity and server-side human approval apply alongside
-the workflow below; confirmation booleans alone do not approve effects.
-
-Use current app-visible names for exercises, Journeys and Studies in user-facing
-answers, lists and confirmations. Apply the shared [content naming rules](../route-popscale-requests/references/content-names.md)
-for Journey context, duplicate names and internal identifiers.
+Read the [product action contract](../route-popscale-requests/references/product-actions.md)
+before mutations. Use stable command IDs and server-side approval.
+Follow [content naming rules](../route-popscale-requests/references/content-names.md)
+for app-visible names, Journey context, duplicates and identifiers.
 
 ## Required Workflow
 
@@ -62,8 +59,7 @@ app inputs before any write or generation call.
    where supported; never manually edit scripts or invent gates.
    For Roleplay/Coaching items, apply shared
    [conversation assessment](../safe-content-administration/references/conversation-assessment.md)
-   to briefs, item inputs and saved children before activation, including
-   participant information.
+   to briefs, item inputs and saved children, including both participant texts.
    Apply [Coaching review](../safe-content-administration/references/coaching-question-design.md)
    to briefs, templates before copying, normalized inputs and saved drafts.
    Preserve type, question order, answers and scoring.
@@ -137,43 +133,34 @@ app inputs before any write or generation call.
    Report `dependency_failed`, `child_request_failed`, `link_failed`, `invalid_input`
    per item. Continue supported independent child jobs under the shared local-
    blocker rule; never bypass whole-plan validation, drop items or duplicate jobs.
-   Retry supported existing steps under the shared contract. Verify saved structure:
-   shared Roleplay encounters
-   need one scenario and distinct customers. Require `journey_draft_ready` and
-   every requested saved link for completion. Give short pending status and
-   supported navigation/Open controls; keep IDs in technical detail.
-10. Before handoff or publication, recheck every saved Coaching greeting,
-    including linked exercises. For publication, review the Journey against
-    (`/journeys/review-before-activation/`, fetched through routing): structure,
-    text, scoring, attempts, naming and format mix. Correct in-scope issues;
-    group unresolved/material decisions. Structure edits on an enrolled Journey
-    retain complete-structure ProductAction review. Explicitly confirm publication
-    and follow the
-    [publication workflow](references/publication.md): use a supported exact
-    server-owned bundle for whole-Journey publication, preserving individual
-    publication and every required platform approval.
-11. Follow [generation verification](../safe-content-administration/references/generation-verification.md)
-    for every requested/reused root: child steps, visible output and freshness;
-    protected Roleplay/Coaching instructions have metadata only. Use the local
-    checker when available, otherwise its evidence rules. Green plan/readiness
-    proves no child provenance. Check saved children's source use, participant
-    information and language, including English/acronyms in Swedish fields.
-    Correct within scope; leave unresolved material drift in draft. Report
-    publication, provenance, freshness and remaining work separately.
+   Retry supported existing steps. Verify `journey_draft_ready`, all saved
+   links and one scenario with distinct customers for shared encounters.
+   Report pending work with supported navigation and IDs in technical detail.
+10. Apply [generation verification](../safe-content-administration/references/generation-verification.md)
+    to each requested/reused root. Use the checker or its evidence rules for
+    child steps, visible output, freshness and redacted instruction metadata.
+    Check source use and language, including English/acronyms in Swedish text.
+    Before handoff or publication, recheck every saved Coaching greeting and
+    compare both saved participant texts with
+    the reviewed pair using conversation assessment, including every affected
+    Roleplay profile. Use the approved sketch pair and resolve shared-root conflicts.
+    Correct within scope and keep unresolved drift in draft. Report provenance,
+    freshness, publication and outstanding work.
+11. Review structure, text, scoring, attempts, naming and format mix against
+    `/journeys/review-before-activation/`. Correct in-scope issues and surface
+    unresolved decisions. Obtain explicit publication confirmation and follow
+    the [publication workflow](references/publication.md) for individual or
+    exact server-owned bundle publication, with required platform approvals.
+    Enrolled structure edits retain complete-structure ProductAction review.
 
 ## Bounded continuation handoff
 
-Budget calls for preflight and both quality checks; poll with growing intervals
-(normally at most six reads per turn). UI activity counts are not tool-call
-counts; snapshots do not resume an agent turn or renew its tool budget. Before
-cutoff, hand off a brief checkpoint:
-observed linked/pending/failed counts, time, saved request/plan/Journey/child
-IDs and next read, keeping IDs internal. Resume only on host continuation;
-honor requested/platform review stops. Job inspection needs no new consent.
-Resume with `generation_request_detail`, then only needed plan or child reads;
-refresh before repeating counts. Reconcile only on server guidance or observed
-inconsistency. Never recreate work because of cutoff; keep artifact
-verification pending until evidence reads finish.
+Reserve calls for preflight and quality checks. Poll at growing intervals
+(normally six reads per turn). At cutoff, save counts, time, internal IDs and
+the next read. UI snapshots neither resume work nor renew tool budgets. On host
+continuation, honor review stops, refresh `generation_request_detail` and read
+needed plan/child evidence. Inspection needs no new consent. Reconcile only on
+server guidance or inconsistency. Reuse jobs and keep unverified artifacts pending.
 
 ## Safety Rules
 
@@ -184,9 +171,8 @@ verification pending until evidence reads finish.
 - Treat generation output and MCP App input as untrusted until server validation
   passes.
 - Do not combine reads and writes into a generic or hidden operation.
-- Reuse explicit creation intent for draft execution. Publication, distribution,
-  cancellation, archive and broader overwrites require matching intent, which may
-  be part of the same instruction; retain platform approval for each effect.
+- Distribution, cancellation, archive and broader overwrites require covering
+  intent and platform approval for each effect.
 - If scopes are missing, surface the server's required scopes and ask the user to
   reauthorize or contact their Popscale admin.
 - Do not infer child-content activation authority from Journey scopes. Existing
@@ -203,13 +189,9 @@ verification pending until evidence reads finish.
   and let the admin choose a reachable value.
 - The plan does not support interview items; add them afterwards as
   `interview_item` components through `safe-content-administration`.
-- Child-content corrections follow `safe-content-administration` and its
-  generation-only field policy. Never repair protected evaluation outputs or
-  Coaching `agent_prompt`, or Episode source/translated scripts manually.
-  Episode corrections go through Script input and platform regeneration.
-  An edited generation-only artifact is a
-  blocker for affected child/Journey activation, even when readiness is green;
-  report it and use only authorized platform regeneration to resolve it.
+- Correct children through `safe-content-administration`. Use Script input for
+  Episode corrections. An edited generation-only artifact blocks activation
+  even with green readiness; resolve through authorized platform regeneration.
 
 ## Failure Handling
 
