@@ -39,6 +39,9 @@ for Journey context, duplicate names and internal identifiers.
    roleplays, coaching sessions, challenges, episodes, flashcards, or existing
    Journey sections/items, including complete structure changes on an enrolled
    Journey, and for supported regeneration, language, or activation workflows.
+   To link published Knowledge to an existing Roleplay or check its use, follow
+   [Roleplay sources](../safe-content-administration/references/roleplay-sources.md)
+   with that skill.
    A new standalone Episode uses that skill's generation-request workflow;
    `create_company_content` does not create Episode drafts. New Journey Episode
    items belong to `safe-journey-creation` and its per-item brief review.

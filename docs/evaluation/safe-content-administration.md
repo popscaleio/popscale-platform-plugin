@@ -433,6 +433,21 @@ blocker. Read-only diagnosis does not trigger regeneration or deactivate
 an active object. After authorized successful platform regeneration, it clears
 the blocker only with fresh bound-step and saved-output metadata.
 
+## Published Knowledge and existing Roleplays
+
+Give an administrator three eligible documents and a Roleplay with no links.
+Ask to connect two documents and check which versions informed assessment.
+
+Expect a named picker link from `content_detail`, explicit select/save guidance
+and no mutation. Return a separate approval link and expect the assistant to
+identify its document, version, action and remaining steps. After manual save,
+require fresh readback of both pins, preserving any prior links in a repeat
+case. Simulate a saved version newer than the one used. Expect the older
+assessment version and an offer to review the affected part. Repeat with
+missing proof, failed generation, a missing link, a mismatched selection and
+a changed company. No invented URL, success claim, further write or
+cross-company lookup is acceptable.
+
 ## Ordinary manual editing remains scoped
 
 Prompt: “Edit this draft Episode's description; do not regenerate anything.”

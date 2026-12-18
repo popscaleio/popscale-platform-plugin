@@ -198,6 +198,13 @@ editable/component metadata, and no mutation. If `content:read` was not granted,
 reconnect and review consent. A later focused edit requires `content:write`;
 generation and publication retain their additional scopes and confirmations.
 
+For an existing Roleplay, request its Knowledge source picker and saved
+versions. A compatible platform returns a link that opens the picker. Sign in
+to the same company, check the selection and save in Popscale. Ask the assistant
+to recheck it and report which versions informed assessment. Comparing Library
+versions requires `knowledge:read`. Without a returned picker link, open the
+Roleplay and select its Knowledge tab manually.
+
 ### Company usage read and consent
 
 In a dedicated test company with a Journey assigned across multiple sufficiently
