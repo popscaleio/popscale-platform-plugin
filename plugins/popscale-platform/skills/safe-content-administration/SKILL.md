@@ -31,9 +31,9 @@ for Journey context, duplicate names and internal identifiers.
    `list_content_components` and then `get_content_component` for the specific
    stable-ID row. Preserve pagination and truncation indicators. For enrolled
    Journeys, read the complete structure with `journey_structure_get`.
-   For Coaching creation, MCP completion and review, apply
-   [Coach first line and question design](references/coaching-question-design.md)
-   before copying templates and on each saved variant.
+   For Coaching drafts, MCP completion and review, apply
+   [question and start review](references/coaching-question-design.md)
+   before creating or copying and on each saved variant.
    Apply [conversation assessment](references/conversation-assessment.md) for
    Roleplay/Coaching design and review, including participant information and
    the linked Roleplay audience map before writing or correcting fields.

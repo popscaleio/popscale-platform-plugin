@@ -1,6 +1,19 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-08
+Last updated: 2026-12-11
+
+## Coaching conversation start
+
+- [x] Add start order and participant preview to the Journey sketch. Show
+  unresolved starts by exercise and track, including previews of older sketches.
+- [x] Require exact saved-draft readback for direct creation and Journey
+  handoff, including reused Coaching sessions and both instruction outputs.
+- [x] Cover both starting orders, missing and contradictory inputs, Coach
+  first line placeholders and ten regional variants in local tests.
+- [ ] Run the [Test Company participant trials](evaluation/coaching-conversation-start.md)
+  after dedicated authorization. Verify who actually speaks first and what the
+  participant hears. Saved fields and current instruction metadata establish
+  persistence and freshness. Trial evidence establishes runtime behavior.
 
 ## Journey sketch release — 1.6.13
 

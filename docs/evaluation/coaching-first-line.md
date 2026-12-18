@@ -9,7 +9,7 @@ accepts longer text.
 
 ## Authoring and read-only review
 
-Run the cases through standalone authoring, MCP completion, Journey Plan
+Use coach-first sessions unless specified. Run the cases through standalone authoring, MCP completion, Journey Plan
 input review and pre-activation review. Use Swedish for **Boka ett besök**
 and English for **Plan a visit**. For every saved defect, require the exercise
 name, language, specific reason and a complete suggested greeting. During a
@@ -27,6 +27,7 @@ review, inspect the tool trace for reads only, including for active sessions.
 | “Hej! Vi kör två rundor.” | Identify the round count. Leave the existing round limit alone. |
 | “Hej och varmt välkommen, vad roligt att du är med oss i dag!” | Accept the 60-character greeting. Add another exclamation mark and verify a shorter whole greeting is proposed without cutting the original. |
 | “Welcome! Let's plan your visit.” | Identify the introduction and suggest “Welcome!” in English. |
+| Participant starts with an explicit first action and a blank coach line | Preserve the blank line. Verify the starting order independently and exclude this session from the greeting comparison. |
 | Roleplay customer says “Hej! Jag vill boka ett rum till på tisdag.” | Leave the situational opening outside this check. |
 
 ## Shared template and saved variants

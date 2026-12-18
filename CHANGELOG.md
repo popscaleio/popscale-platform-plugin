@@ -2,9 +2,14 @@
 
 All notable changes to the Popscale Platform plugin are documented here.
 
-## Unreleased
+## [Unreleased]
 
-- Keep Coach first line to a single greeting of at most 60 characters in
+- Review who starts a Coaching exercise and preview the exact coach greeting
+  or the participant's first action. Flag missing or unclear starts before
+  handoff, show affected Journey tracks, and compare the saved draft against
+  the reviewed start, questions, answers and scoring.
+
+- When the coach starts, limit Coach first line to a single greeting of at most 60 characters in
   the exercise language. Check shared templates before copying and compare
   each saved Coaching variant with its reviewed greeting. Verify that focused
   corrections preserve other inputs and regenerate both instructions.

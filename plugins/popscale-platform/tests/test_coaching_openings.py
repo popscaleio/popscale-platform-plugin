@@ -94,6 +94,7 @@ class CoachingOpeningTests(unittest.TestCase):
         text = guide.read_text(encoding="utf-8")
         section = " ".join(text.split("## Coach first line\n", 1)[1].split("\n## ")[0].split())
         for requirement in (DEFAULT, CUSTOM, TOPIC, "60 characters", "Never truncate",
+                            "coach-first", "Exclude participant-first sessions", "Roleplay customer openings",
                             "round counts", "instructions", "questions", "answers",
                             "before copying", "content_detail", "before activation",
                             "description_public", "education_text", "no writes", SCRIPT.name):

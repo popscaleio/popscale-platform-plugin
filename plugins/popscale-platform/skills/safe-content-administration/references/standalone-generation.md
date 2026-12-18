@@ -15,10 +15,10 @@ or Journey payloads.
 | `coaching_session` | `name`, `coaching_session_type`, `session_description`, `coaching_context`, nonempty eligible `knowledge_asset_ids`; use structured `reference_facts` with `question`, `answer`, `max_points`, and requested `output_language` |
 | `flashcard_deck` | `name`, company numeric `source_language`, `source_text` or eligible `knowledge_asset_ids`, explicit requested `number_of_cards`; `target_languages` are company language IDs |
 
-Apply [Coaching input checks](coaching-question-design.md). Supply `coach_first_line`
-where supported. Verify normalized greeting, numeric `round_limit`, language
-and sources before start and saved values afterward. Correct argument errors
-once. Repeated opaque rejection blocks that operation. Never guess another route.
+Apply [Coaching review](coaching-question-design.md). Verify starting order,
+`coach_first_line`, numeric `round_limit`, language and sources in proposed,
+normalized and saved inputs. Correct argument errors once. Repeated opaque
+rejection blocks dispatch.
 
 ## Follow the accepted job
 

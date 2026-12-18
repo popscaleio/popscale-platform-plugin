@@ -1,13 +1,34 @@
 # Coaching question design
 
-Review proposed/generated Coaching inputs before save/dispatch, including Journeys.
-Adapt to type, audience, purpose and approved sources; no fixed question count.
-Apply [conversation assessment](conversation-assessment.md) for task/evidence.
+Apply [conversation assessment](conversation-assessment.md) in both flows.
+
+## Conversation start
+
+Before saving or handing off, show **Vem börjar?** and preview the exact coach
+line or participant's first action. Flag unclear order (**Oklar startordning**)
+and contradictions. For coach-first with blank or placeholder text (e.g. `–`),
+report **Coachens öppningsreplik saknas**. Explicit participant-first requires
+a learner-facing action and an empty coach line.
+
+Carry exact `coach_first_line` text through the payload, using a supported
+blank value for participant-first. Save the action in a supported learner-facing
+field. Map sketch choices to supported fields. Use verified startup controls.
+`conversation_starter` contains runtime instructions. Participant-first
+requires evidence of who starts beyond the blank line.
+Report start order as unverified when the product lacks speaker evidence.
+
+Compare speaker evidence, exact line (empty string/null for participant-first),
+action and assessment inputs in normalized inputs and saved `content_detail`
+against review. Keep opening corrections focused on the start fields.
+Flag missing evidence and drift. Use `journey_structure_get` for saved links.
+Check each unique Coaching root against its reviewed items. Report every
+deviation by exercise and linked track/region. A participant trial verifies
+actual first speaker and heard words.
 
 ## Coach first line
 
-Check Coaching `coach_first_line` during drafting, MCP completion and review.
-Exclude Roleplay customer openings.
+Check coach-first sessions during drafting, MCP completion and review.
+Exclude participant-first sessions and Roleplay customer openings.
 
 - Use one greeting in the exercise language, at most 60 characters.
   For missing or blank new input, propose “Hej och välkommen!” in Swedish
@@ -20,9 +41,9 @@ Exclude Roleplay customer openings.
   (`reference_facts[].question`) and answers in their answer fields.
   Never truncate.
 - Resolve shared template defects before copying. Check normalized inputs.
-  Read fresh `content_detail` for every exercise and
-  language variant after creation, edits or regeneration and before activation.
-  Recheck meaning and length and compare with each reviewed greeting.
+  Read fresh `content_detail` per exercise and language variant
+  after creation, edits or regeneration and before activation.
+  Recheck meaning, length and exact wording.
   Report missing, blank, overlong or invalid lines by exercise name and
   language. Give the specific reason, actual length if over 60, and a complete
   short greeting in that language. Preserve valid saved greetings and flag
@@ -30,8 +51,8 @@ Exclude Roleplay customer openings.
   Flag unreadable values as unverified. Keep affected handoff and activation
   pending until resolved.
 
-Review alone authorizes no writes. For authorized corrections, snapshot
-all inputs, follow [revision and active-edit rules](tool-workflow.md)
+Review alone authorizes no writes. For authorized greeting corrections,
+snapshot inputs, follow [revision and active-edit rules](tool-workflow.md)
 and update only `coach_first_line`. Regenerate both instructions as required below.
 After saving and again after regeneration, verify every other input, including
 `description_public` and `education_text`, remains unchanged. Report drift as incomplete.
@@ -40,7 +61,7 @@ one greeting and no repeated introduction. Report untested audio separately.
 
 Compare directly or use the packaged `python3 scripts/check_coaching_openings.py`
 from safe-content-administration. Pass a private JSON list via stdin in review
-order. Each expected variant needs
+order. Each coach-first variant needs
 `reviewed` (semantically approved greeting), `saved` (fresh input fields,
 null for incomplete reads) and, for corrections, `before` (all original inputs).
 Exclude revision metadata and generated instructions. Map one-based findings
@@ -48,51 +69,37 @@ back to names. Empty results verify supplied lengths and equality only.
 
 ## Participant task
 
-Each spoken question needs one primary goal. Sequence independent skills only where the type supports multiple
-questions. Preserve knowledge assessment without hints and sustained-question
-types without converting them into quizzes; otherwise narrow scope or propose
-another session/type. Include necessary facts/constraints in participant wording;
-admin background may be invisible. Reuse established context in later questions.
-Keep internal labels, scoring/model directions in authoring fields, except normal
-subject-matter uses. Put answer expectations in reference answers and guidance
-in supported `evaluation_input`, `success_behaviours` or `critical_missteps`;
-these cannot replace essential participant instructions or generated outputs.
-Align answers/points with the asked goal, without unasked product lists/later tasks.
-Ground/qualify facts. Review dense scenarios, labels, tasks and punctuation
-semantically; length alone warrants no rewrite.
-Decision/justification can be one goal; explain retained multipart questions. Choose count/length from purpose, duration and live limits.
+Choose count and length for type, audience, purpose, duration and live limits.
+One spoken question serves one goal, including decision with justification.
+Explain retained multipart questions. Sequence skills only in multi-question
+types. Keep assessments hint-free and sustained-question types focused. Narrow
+scope or propose another session/type. Include necessary facts and constraints
+in learner wording. Reuse context. Keep internal labels/directions in authoring
+fields. Align reference answers and points to the question. Use
+`evaluation_input`, `success_behaviours` or `critical_missteps` for guidance.
+Ground facts and review dense wording for meaning.
 
 ## Round count
 
-`round_limit` is a positive whole-number count, not minutes, instructions,
-`reference_facts` count, score or dialogue-turn count. Use the live representation
-and declared range; a string schema needs e.g. `"2"`, not `"two rounds"`.
-Reject proposed prose, booleans, decimals, zero/negative or out-of-range counts.
-Do not invent a maximum/default from conflicting sources, or universal two-round
-policy. Resolve consequential uncertainty; a bare string schema proves no range.
-Never convert minutes to rounds. Use editable `other_information` or another
-verified input for timing/conduct, preserving existing text and scope.
-
-Apply across manual/standalone creation, Journeys and edits. Read normalized/saved
-values; schema/generation success is insufficient.
-For legacy prose, preserve instructions and unrelated fields/points,
-choose a justified count within authorization and regenerate both instructions.
-Do not assume whether a round means a whole retry, per-question attempt or reply;
-saved count/current metadata proves no hard runtime cap. Disclose unverified behavior.
+`round_limit` takes a positive whole-number count in the live representation
+(e.g. `"2"`) and declared range. Reject prose, booleans and decimals. Infer no
+range from type or count from minutes, points, questions or turns. Resolve
+consequential uncertainty. Preserve timing/conduct and legacy prose in editable
+`other_information` or a verified alternative. Read normalized and saved counts.
+Trial actual round semantics and enforcement.
 
 ## Preserve and verify
 
-Read the complete question set/total before revision; preserve unaffected entries.
-Splits redistribute original points unless score changes were requested; resolve
-incompatible count/point limits before saving. Use structured `reference_facts`
-(`question`, `answer`, `max_points`) where supported; `questions_answers` is its
-legacy mirror, with schema-defined legacy-only routes. Read back order, answers,
-allocations, selected type and calculated `obtainable_evaluation_score`.
+Read the complete question set and total before revision.
+Read back complete question order, answers, allocations, type and
+`obtainable_evaluation_score`. Preserve unaffected entries and totals. Splits
+redistribute points unless requested otherwise. Resolve count/point conflicts
+before save. Prefer `reference_facts` (`question`, `answer`, `max_points`) and
+follow schema for legacy `questions_answers`.
 
 Establish authorized regeneration before input edits, including active content.
-After final edits generate BOTH `agent_prompt` and `evaluation_instructions` through
-the platform, never manually. Follow [generation verification](generation-verification.md):
-fresh/current/unmodified metadata linked to completed post-edit steps for both.
-Redacted text cannot be reviewed. Missing/stale/edited/unverified pairs stay
-incomplete despite readiness; correct visible mismatches through authorized inputs
-and regeneration. See repository `docs/evaluation/` scenarios.
+Generate BOTH `agent_prompt` and `evaluation_instructions` through the platform
+after final edits. [Verify](generation-verification.md) current, unmodified
+metadata linked to completed post-edit steps for both. Inspect metadata for
+redacted text. Missing/stale/edited/unverified pairs stay incomplete despite
+readiness. Correct visible drift through authorized inputs and regeneration.
