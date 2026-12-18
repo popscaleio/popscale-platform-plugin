@@ -39,6 +39,7 @@ for Journey context, duplicate names and internal identifiers.
    roleplays, coaching sessions, challenges, episodes, flashcards, or existing
    Journey sections/items, including complete structure changes on an enrolled
    Journey, and for supported regeneration, language, or activation workflows.
+   Include Coaching source selection and version checks.
    A new standalone Episode uses that skill's generation-request workflow;
    `create_company_content` does not create Episode drafts. New Journey Episode
    items belong to `safe-journey-creation` and its per-item brief review.
