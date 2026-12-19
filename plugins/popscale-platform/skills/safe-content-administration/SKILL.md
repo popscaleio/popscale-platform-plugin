@@ -78,7 +78,8 @@ to user-facing names, duplicates and identifiers.
    the update as incomplete.
    For Episodes, apply [speaker and voice rules](references/episode-speakers.md)
    to Script input (`model_steering`), listening guidance, review and supported
-   combined generation. Follow [Episode replacement](references/tool-workflow.md#episode-replacement).
+   combined generation. Follow [audio selection](references/tool-workflow.md#episode-audio-selection) or
+   [Episode replacement](references/tool-workflow.md#episode-replacement).
    Stop affected input corrections when safe regeneration is unavailable;
    continue independent authorized work under the shared local-blocker rule.
 9. Before publication, repeat the Coaching greeting and Roleplay/Coaching

@@ -11,7 +11,7 @@
       "name": "popscale-platform",
       "displayName": "Popscale Platform",
       "source": "./plugins/popscale-platform",
-      "description": "Read public Popscale documentation and safely manage company-scoped interviews, learning content, journeys, usage insights, product feedback and verified navigation through separate remote MCP servers.",
+      "description": "Read public Popscale documentation and safely manage company-scoped interviews, learning content, Episode audio selection, journeys, usage insights, product feedback and verified navigation through separate remote MCP servers.",
       "author": {
         "name": "Popscale",
         "url": "https://popscale.io/"

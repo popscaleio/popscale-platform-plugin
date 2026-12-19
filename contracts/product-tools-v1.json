@@ -18,6 +18,7 @@
     "episode_delete": "4ab7051eaeec9cf5926afebf16c3d97241cacd82",
     "episode_dependencies": "4ab7051eaeec9cf5926afebf16c3d97241cacd82",
     "episode_select_audio": "4ab7051eaeec9cf5926afebf16c3d97241cacd82",
+    "episode_select_audio_bulk": "8a68b572736265f5c6daf69e5e5bcc1ce182c332",
     "get_company_activity_summary": "28aaf27de1949d778e0da22060dec11636d85ef6",
     "journey_publish_bundle": "704c4a8df0daaef816c0249cea5e190ddcad2f8a",
     "journey_replace_episode_bulk": "4ab7051eaeec9cf5926afebf16c3d97241cacd82"
@@ -66,6 +67,7 @@
     "episode_delete",
     "episode_dependencies",
     "episode_select_audio",
+    "episode_select_audio_bulk",
     "expire_interview_invite",
     "feedback_statistics",
     "gemini_tts_voices_list",

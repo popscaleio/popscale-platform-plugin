@@ -12,7 +12,8 @@ Read the [product action contract](../route-popscale-requests/references/product
 before mutations. Use stable command IDs and server-side approval.
 Follow [content naming rules](../route-popscale-requests/references/content-names.md)
 for app-visible names, Journey context, duplicates and identifiers.
-For shared Episode replacements, follow [Episode replacement](../safe-content-administration/references/tool-workflow.md#episode-replacement).
+For existing Episodes, follow [audio selection](../safe-content-administration/references/tool-workflow.md#episode-audio-selection) or
+[Episode replacement](../safe-content-administration/references/tool-workflow.md#episode-replacement).
 
 ## Required Workflow
 

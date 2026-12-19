@@ -198,6 +198,16 @@ editable/component metadata, and no mutation. If `content:read` was not granted,
 reconnect and review consent. A later focused edit requires `content:write`;
 generation and publication retain their additional scopes and confirmations.
 
+### Review Episode audio
+
+A company administrator needs `content:read`, `content:write` and `journey:read`
+in the selected company. Check that the connection offers
+`episode_select_audio_bulk` and that Popscale supports its review page.
+Sign in as the same user and select the same company. Use the embedded
+review where supported or follow the single Popscale review link. You can
+listen, change selections and exclude Episodes before one approval saves
+the marked files. This leaves publication and assignment unchanged.
+
 ### Company usage read and consent
 
 In a dedicated test company with a Journey assigned across multiple sufficiently

@@ -4,6 +4,10 @@ All notable changes to the Popscale Platform plugin are documented here.
 
 ## [Unreleased]
 
+- Review existing audio proposals for one or more Next Generation Episodes
+  together. Select or omit files in one authenticated review and verify the
+  saved audio and activation blockers while keeping drafts unpublished.
+
 ## [1.6.14] - 2026-12-18
 
 - Select an exact Next Generation audio proposal, review and apply a shared
