@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "popscale-platform",
   "version": "1.6.14",
-  "description": "Read public Popscale docs and manage company-scoped role assignments, interviews, learning content, shared Episode replacements, usage insights, product feedback and verified navigation through separate Docs and Product MCP servers.",
+  "description": "Read public Popscale docs and manage company-scoped role assignments, interviews, learning content, Episode audio selection and shared replacements, usage insights, product feedback and verified navigation through separate Docs and Product MCP servers.",
   "author": {
     "name": "Popscale",
     "url": "https://popscale.io/"

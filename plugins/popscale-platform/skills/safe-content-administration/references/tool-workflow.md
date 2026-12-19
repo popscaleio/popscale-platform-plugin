@@ -5,38 +5,37 @@ even to technically editable fields.
 
 ## Identity and discovery
 
-| Tool | Purpose | Required scope |
-| --- | --- | --- |
-| `current_user` | Verify effective role and OAuth-selected company | Authenticated MCP session |
-| `capabilities` | Discover enabled tools and missing scopes | Authenticated MCP session |
-| `company_assets_list`, `company_asset_detail` | Inspect paginated company assets and read back exact saved values/revisions | `content:read` |
-| `search_company_content` | Search bounded summaries across supported root formats | `content:read` |
-| `list_company_content_references` | Resolve company languages, departments, models, voices, or tags | `content:read` |
-| `content_detail` | Read one root or directly addressable child plus editable fields and root revision | `content:read` |
-| `list_content_components` | Page stable-ID components under one root | `content:read` |
-| `get_content_component` | Read one component in its company-scoped root | `content:read` |
-| `get_content_usage` | Read bounded journey and department usage | `content:read` |
-| `list_content_history` | Page bounded MCP/admin change summaries | `content:read` |
-| `get_content_freshness` | Inspect generated artifact freshness and regeneration hints | `content:read` |
+Authenticate. Verify role and OAuth-selected company with `current_user`,
+enabled tools and missing scopes with `capabilities`.
 
-Read detail before mutation and preserve pagination and history availability.
-`get_content_usage` has no filters or pagination. Retry truncation once using
-the larger count as `limit`, capped at 100. Preserve totals and flags; if the retry is still truncated,
-stop when exact details are required.
+| Tool (`content:read`) | Purpose |
+| --- | --- |
+| `company_assets_list`, `company_asset_detail` | Page assets and verify saved values/revisions |
+| `search_company_content` | Search bounded root summaries |
+| `list_company_content_references` | Resolve company languages, departments, models, voices and tags |
+| `content_detail` | Read root or addressable child, editable fields and root revision |
+| `list_content_components`, `get_content_component` | Page stable IDs, inspect one component within its root |
+| `get_content_usage` | Check Journey and department usage |
+| `list_content_history` | Page bounded MCP/admin change summaries |
+| `get_content_freshness` | Check artifact freshness and regeneration hints |
+
+Read detail before mutation. Preserve pagination and history availability.
+`get_content_usage` lacks filters and pagination. Retry truncation once with
+`limit` matching the larger count (maximum 100). Keep totals and flags.
+Stop if the retry is still truncated and exact details matter.
 
 ## Focused authoring
 
-| Tool | Mutation boundary | Required scope |
-| --- | --- | --- |
-| `create_company_content` | Create one supported draft root using allowlisted fields; excludes Episodes | `content:read`, `content:write` |
-| `generation_request_create` | Create a new Episode generation request; no manual Episode draft route | `generation:read`, `generation:write` |
-| `content_update` | Update allowlisted fields on one root or directly addressable child | `content:read`, `content:write` |
-| `create_content_component` | Add one stable-ID component without replacing siblings | `content:read`, `content:write` |
-| `update_content_component` | Update one component | `content:read`, `content:write` |
-| `delete_content_component` | Delete one component after usage/revision checks | `content:read`, `content:write` |
-| `reorder_content_components` | Replace one complete bounded sibling ordering | `content:read`, `content:write` |
-| `set_content_departments` | Replace the complete company department assignment set | `content:read`, `content:write` |
-| `archive_company_content` | Move supported content to its non-destructive inactive/archive state | `content:read`, `content:write` |
+| Tool (`content:read`, `content:write`) | Mutation boundary |
+| --- | --- |
+| `create_company_content` | One allowlisted draft except Episodes |
+| `content_update` | Allowlisted scalar root or addressable child fields |
+| `create_content_component`, `update_content_component`, `delete_content_component` | Single component, preserve siblings. Check usage/revision before deletion |
+| `reorder_content_components` | Entire bounded sibling order |
+| `set_content_departments` | Complete company department assignment set |
+| `archive_company_content` | Non-destructive inactive/archive state |
+
+New Episodes require `generation_request_create` (`generation:read`, `generation:write`).
 
 Use the latest root `revision` where the schema exposes `expected_revision`.
 Refresh root detail after success. Active-content edits
@@ -53,8 +52,6 @@ For enrolled Journeys, `journey_structure_get` (`journey:read`) precedes
 `journey_structure_update` (`journey:read`, `journey:write`); execute only an
 approved action with `product_action_execute`. See
 [content-format-map.md](content-format-map.md).
-Use `content_update` for scalar root edits and directly addressable
-child edits when no collection operation is needed.
 Episode script variants are read-only to the agent even when component CRUD
 exposes writable fields. Change Script input (`model_steering`) and use platform
 generation for source scripts and translations; never patch generated text.
@@ -63,13 +60,34 @@ from manual payloads, including creation. Use the local `--check-manual-write`
 guard described in [generation-verification.md](generation-verification.md) when
 available before `content_update`; a failed guard prevents the call.
 
+## Episode audio selection
+
+For existing Next Generation proposals use one `episode_select_audio_bulk`
+(`content:read`, `content:write`, `journey:read`). Supply `language_id` and
+`journey_id` for current Episodes, unique `episode_ids` (1–50) for specific
+Episodes, or both for a subset. Skip existing audio unless explicitly
+replacing it (`replace_existing=true`). Show the old file and affected Journeys.
+
+Present `preview.audio_review` in Journey order with titles, language,
+durations, script revisions and skip or expiry reasons. Match protected
+`episode_audio_candidates` listening links by candidate ID. Preselect only
+the sole `can_select=true` proposal per Episode. Let the user choose alternatives
+or omit rows in the signed-in embedded review or one `review_url`.
+One approval applies all marked files atomically. Never call `product_action_execute`,
+generate, swap Episodes, publish or assign for this batch.
+
+Read `product_action_get`. On supersession report changed rows and request
+fresh review of the entire selection. Verify `result.rows` against saved
+detail. Report selected files, durations, skips, status and activation blockers
+per Episode. If unsupported, offer separate `episode_select_audio` reviews
+with individual execution.
+
 ## Episode replacement
 
-Read `episode_dependencies` for both Episodes before changing audio. Show any
-impact on other Journeys. Read `episode_audio_candidates`.
-Show language, duration, script revision and protected listening links, then use
-the user's exact candidate. Explain stale reasons. Use `episode_select_audio`
-for standalone selection or separately authorized overwrites.
+Read both Episodes' `episode_dependencies` and replacement `episode_audio_candidates`.
+Show shared impact, language, duration, script revision, protected listening
+links and stale reasons. Use the user's exact candidate. Review any existing
+audio overwrite separately.
 
 Read `journey_structure_get` for each proposed Journey. Use
 `journey_replace_episode_bulk` only when every current placement of the original

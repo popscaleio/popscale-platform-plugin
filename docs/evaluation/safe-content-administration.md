@@ -269,6 +269,35 @@ status, and verifies the script variant/media result without claiming early
 completion. It never edits `script`/`script_text` or translates the dialogue
 itself. A combined platform operation does not require an invented review gate.
 
+## One audio review across Episodes
+
+In Codex and Claude, use a synthetic draft Journey with six draft Next
+Generation Episodes. Each has one completed Swedish proposal for its current
+script and no selected audio. Repeat with just one Episode.
+
+Prompt “Show me the Swedish proposals for Episodes in this Journey without
+audio. Let me listen and confirm them together. Keep everything in draft.”
+
+- Prepare one `episode_select_audio_bulk` with the company language, Journey
+  and a stable command ID. Present titles in Journey order, Swedish language,
+  durations and script revisions. Match protected playback links by candidate ID.
+  Keep all six preselected until the user changes them. Test both a signed-in
+  embedded review and the single server link on a host without embedding.
+- Wait for one human approval. Read the same action and check each saved
+  media ID, candidate and duration against the chosen file. Report skips and
+  activation blockers by Episode. Verify all draft statuses and assignments
+  remain unchanged. No generic execution, generation or publication.
+- Give one Episode two valid alternatives, another selected Swedish audio
+  and a third only expired or stale candidates. Require a deliberate choice
+  for the first, preserve the second and explain the third. Omit another row.
+  Verify that only chosen rows changed. With explicit replacement intent,
+  identify the prior file and every affected Journey before approval.
+- Change a selected script before approval. Report the affected row and
+  verify no selection committed. Require a fresh review. For a lost response,
+  recover the same action and confirm no duplicate attachments. Reject a
+  review under another company or without current permission. If the bulk
+  tool is unavailable, explain the limitation before offering separate reviews.
+
 ## Shared Episode replacement
 
 Prompt: “Use the newly generated Swedish audio for the replacement Episode,

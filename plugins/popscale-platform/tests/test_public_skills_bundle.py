@@ -57,6 +57,20 @@ class PublicSkillsBundleTests(unittest.TestCase):
         for docs_tool in ("get_docs_overview", "search_docs", "get_pages"):
             self.assertNotIn(docs_tool, body["required_tools"])
 
+    def test_episode_audio_review_is_reachable_and_requires_distinct_tools(self):
+        content = sources()
+        workflow = "skills/safe-content-administration/references/tool-workflow.md"
+        for name in ("route-popscale-requests", "safe-journey-creation", "safe-content-administration"):
+            with self.subTest(skill=name):
+                paths, _ = builder.dependency_closure(content, [f"skills/{name}/SKILL.md"])
+                self.assertIn(workflow, paths)
+        body = json.loads(self.build(content))
+        self.assertIn(workflow, body["required_reference_paths"])
+        self.assertTrue({"episode_select_audio_bulk", "episode_audio_candidates",
+                         "episode_select_audio", "journey_replace_episode_bulk",
+                         "product_action_get"}.issubset(body["required_tools"]))
+        self.assertNotIn("product_action_approve", body["required_tools"])
+
     def test_every_mutating_skill_packages_the_same_review_handoff(self):
         content = sources()
         reference = "skills/route-popscale-requests/references/product-actions.md"

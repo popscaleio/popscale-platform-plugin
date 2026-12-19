@@ -1,6 +1,17 @@
 # V1 implementation tracker
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
+
+## Episode audio selection — local candidate
+
+- Route existing proposals from content and Journey workflows to one
+  company-scoped audio review. Keep Episode replacement and publication separate.
+- Include `episode_select_audio_bulk` in the Product Actions v1 tool fixture.
+  Preserve host versions, server URLs, OAuth scopes and runtime limits.
+- The contract pins the backend implementation in `additive_tool_sources`.
+  Before a separate release, verify compatible backend and review UI deployment,
+  and run the [audio scenarios](evaluation/safe-content-administration.md#one-audio-review-across-episodes)
+  in clean hosts. Live writes require dedicated test company authorization.
 
 ## Shared Episode replacement — 1.6.14
 
